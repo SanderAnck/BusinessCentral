@@ -48,6 +48,10 @@ for (const file of files) {
     const v = fm?.[key];
     if (v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0)) errors.push(`${rel}: verplichte frontmatter "${key}" ontbreekt`);
   }
+  for (const key of ['leerdoelen', 'tags']) {
+    if (Array.isArray(fm?.[key]) && fm[key].some((x) => typeof x !== 'string')) errors.push(`${rel}: "${key}" mag alleen tekst bevatten (zet quotes rond tekst met een dubbelpunt)`);
+  }
+  if (typeof fm?.titel !== 'string' && fm?.titel !== undefined) errors.push(`${rel}: "titel" moet tekst zijn`);
   if (fm?.id) {
     if (ids.has(fm.id)) errors.push(`${rel}: id "${fm.id}" wordt ook gebruikt in ${ids.get(fm.id)}`);
     ids.set(fm.id, rel);

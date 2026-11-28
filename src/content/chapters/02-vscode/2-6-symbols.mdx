@@ -1,0 +1,167 @@
+---
+id: "2.6"
+module: 2
+titel: Symbols downloaden en wat ze zijn
+duur: 5
+niveau: basis
+leerdoelen:
+  - uitleggen wat symbols zijn en waarom de compiler ze nodig heeft
+  - symbols downloaden en opnieuw downloaden na een BC-update
+  - typische symbol-problemen herkennen
+tags: [symbols, .alpackages, compiler]
+bronnen:
+  - titel: "Get started with AL (download symbols)"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-get-started"
+  - titel: "AL Language extension configuration"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-al-extension-configuration"
+  - titel: "The Microsoft_Application.app file"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-application-app-file"
+quiz:
+  - vraag: "Wat zijn symbols?"
+    opties:
+      - "Iconen voor je pagina's"
+      - "Pakketten met de beschrijving van de objecten waarvan je afhangt: tabellen, velden, procedures, events"
+      - "De data van de sandbox"
+    juist: 1
+    uitleg: "Symbols vertellen de compiler en IntelliSense wat er bestaat in de Base App en andere apps. Er zit geen data in."
+  - vraag: "Waar komen de gedownloade symbols terecht?"
+    opties:
+      - "In de map `.alpackages` van je project"
+      - "In app.json"
+      - "In de sandbox"
+    juist: 0
+    uitleg: "Standaard in `.alpackages`. Die map hoort niet in Git, want iedereen kan ze opnieuw downloaden."
+  - vraag: "De sandbox is geüpdatet naar een nieuwe BC-versie. Wat doe je best?"
+    opties:
+      - "Niets"
+      - "Symbols opnieuw downloaden, zodat je compileert tegen dezelfde versie als de sandbox"
+      - "Een nieuw project maken"
+    juist: 1
+    uitleg: "Na een update kunnen er nieuwe velden, events of verouderde (obsolete) objecten zijn. Met verse symbols zie je dat meteen."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Als je een rapport bouwt in Excel op basis van BC-data, heb je eerst de lijst met beschikbare velden nodig: welke kolommen heeft de tabel, hoe heten ze precies? Zonder die lijst schrijf je blind. De AL-compiler heeft net hetzelfde probleem. Jouw code verwijst naar `Customer`, `"Credit Limit (LCY)"` en `Codeunit "Sales-Post"`, maar de compiler weet niet uit zichzelf dat die bestaan. De **symbols** zijn de lijst met wat er bestaat.
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### Wat zit er in een symbolpakket?
+
+Een symbolpakket is een `.app`-bestand van een app waarvan je afhangt. Voor de compiler telt vooral de **beschrijving**:
+
+- welke objecten er zijn (tabellen, pagina's, codeunits, …) en hun ID's;
+- welke velden een tabel heeft, met hun datatype;
+- welke procedures publiek zijn en welke parameters ze vragen;
+- welke **events** je kan gebruiken (module 6);
+- welke objecten of velden **obsolete** (verouderd) zijn.
+
+Afhankelijk van de `resourceExposurePolicy` van die app zit ook de broncode erin. Bij de apps van Microsoft is dat zo: daardoor kan je met **Go to Definition** de code van de Base App lezen.
+
+### Downloaden
+
+1. Open de Command Palette en kies **AL: Download Symbols**.
+2. VS Code gebruikt de configuratie uit `launch.json` om te verbinden met je sandbox.
+3. Het downloadt de pakketten die passen bij `platform`, `application` en `dependencies` uit je `app.json`, en zet ze in **`.alpackages`**.
+
+Daarna verdwijnen de rode kronkellijnen onder standaardobjecten en werkt IntelliSense.
+
+### Wanneer opnieuw downloaden?
+
+- na een **update** van de sandbox naar een nieuwe BC-versie;
+- als je een **dependency** toevoegt aan app.json;
+- als je de **`application`**-versie in app.json wijzigt;
+- als er vreemde compileerfouten verschijnen na een wissel van sandbox.
+
+### Niet in Git
+
+De map `.alpackages` hoort in **`.gitignore`**. Iedereen kan de symbols zelf downloaden, en ze zijn groot. In een pipeline (AL-Go, module 9.5) worden ze automatisch opgehaald.
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="AL: Download Symbols haalt de pakketten uit de sandbox naar .alpackages">
+  <Symbols />
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Elke verwijzing naar een standaardobject in deze code wordt gecontroleerd tegen de symbols:
+
+<AnnotatedCode notes={[
+  "`Code[20]` is het datatype van een klantnummer. Dat weet je, omdat het veld \"No.\" van Customer in de symbols als `Code[20]` beschreven staat.",
+  "`Record Customer`: de compiler zoekt in de symbols naar een tabel met de naam Customer. Zonder symbols: fout.",
+  "`Get` haalt het record op met de primaire sleutel. Ook de primaire sleutel van Customer haalt de compiler uit de symbols.",
+  "`\"Balance (LCY)\"` is een FlowField. `CalcFields` berekent het. Dat het een FlowField is, staat in de symbols.",
+  "Een tikfout in een veldnaam, zoals `\"Credit Limit LCY\"` zonder haakjes, wordt meteen rood onderlijnd, omdat het veld niet in de symbols voorkomt.",
+]}>
+
+```al title="CreditCheck.Codeunit.al" mark=3,5,7,8,9
+codeunit 50102 "ALA Credit Check"
+{
+    procedure IsOverLimit(CustomerNo: Code[20]): Boolean
+    var
+        Customer: Record Customer;
+    begin
+        Customer.Get(CustomerNo);
+        Customer.CalcFields("Balance (LCY)");
+        exit((Customer."Credit Limit (LCY)" <> 0) and (Customer."Balance (LCY)" > Customer."Credit Limit (LCY)"));
+    end;
+}
+```
+
+</AnnotatedCode>
+
+De procedure geeft `true` terug als de klant een kredietlimiet heeft en het saldo daarboven ligt. Een kredietlimiet van 0 betekent in BC "geen limiet", vandaar de eerste voorwaarde.
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Een nieuwe collega opent het project en ziet in het Problems-venster honderden fouten zoals deze. De code is dezelfde als bij jou. Wat is er aan de hand?">
+
+```text
+Customer.TableExt.al(1,52): error: Table 'Customer' is missing
+CustomerCard.PageExt.al(1,57): error: Page 'Customer Card' is missing
+SalesPost.Codeunit.al(8,34): error: Codeunit 'Sales-Post' is missing
+```
+
+<Answer>
+
+Alle fouten gaan over **standaardobjecten** die "missing" zijn. De code is in orde, maar de compiler kent de Base App niet: de **symbols ontbreken**. Omdat `.alpackages` (terecht) niet in Git zit, moet de collega eerst launch.json naar een eigen sandbox laten wijzen en **AL: Download Symbols** uitvoeren. Daarna verdwijnen de fouten.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Impactanalyse bij een major release:** download de symbols van de nieuwe versie in een preview-sandbox en compileer de extensies. Nieuwe fouten en waarschuwingen over **obsolete** objecten zijn je eerste lijst met werkpunten (module 11.3).
+- **Standaardcode lezen:** dankzij de symbols kan je de code van Microsoft lezen in VS Code. Wil je weten wat er precies gebeurt bij het boeken? Open codeunit 80 "Sales-Post" via Go to Definition.
+- **"Het compileert bij mij wel":** vaak een verschil in symbols. Vraag tegen welke BC-versie elk teamlid compileert.
+
+<TryIt id="2-6-symbols" titel="Symbols downloaden">
+Voer AL: Download Symbols uit in je project. Open de map .alpackages en bekijk welke pakketten en versies er zijn. Controleer dat .alpackages in je .gitignore staat.
+</TryIt>
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- **Symbols** zijn de `.app`-pakketten van de apps waarvan je afhangt; ze beschrijven objecten, velden, procedures en events.
+- **AL: Download Symbols** zet ze in `.alpackages`, op basis van launch.json en app.json.
+- Download opnieuw na een BC-update of een nieuwe dependency, en houd `.alpackages` uit Git.
+
+<Termen ids={["symbols", "dependency", "go-to-definition"]} />
+
+</FastTab>

@@ -1,0 +1,181 @@
+---
+id: "2.7"
+module: 2
+titel: Publiceren en debuggen
+duur: 6
+niveau: basis
+leerdoelen:
+  - het verschil tussen F5, Ctrl+F5 en Rapid Application Publish uitleggen
+  - een breakpoint zetten, stap voor stap door code lopen en variabelen bekijken
+  - uitleggen wanneer je snapshot debugging gebruikt
+tags: [publiceren, debuggen, breakpoints, snapshot]
+bronnen:
+  - titel: "Debug AL code in Visual Studio Code"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-debugging"
+  - titel: "Snapshot debugging"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-snapshot-debugging"
+  - titel: "Work with Rapid Application Development"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-rad-publishing"
+  - titel: "Attach and debug next"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-attach-debug-next"
+quiz:
+  - vraag: "Je wil snel je wijziging zien, zonder debugger. Welke toets?"
+    opties:
+      - "`F5`"
+      - "`Ctrl+F5`"
+      - "`F9`"
+    juist: 1
+    uitleg: "`Ctrl+F5` publiceert zonder debugger. `F5` publiceert en koppelt de debugger. `F9` zet een breakpoint."
+  - vraag: "De code staat stil op een breakpoint. Hoe ga je naar de volgende regel zonder in een procedure te duiken?"
+    opties:
+      - "`F10` (step over)"
+      - "`F11` (step into)"
+      - "`Shift+F11` (step out)"
+    juist: 0
+    uitleg: "Step over voert de huidige regel volledig uit, ook als die een procedure aanroept. Step into duikt in die procedure."
+  - vraag: "Een fout gebeurt alleen in productie. Welke techniek gebruik je?"
+    opties:
+      - "Gewoon F5 naar productie"
+      - "Snapshot debugging: de sessie opnemen en achteraf afspelen in VS Code"
+      - "Dat kan je nooit debuggen"
+    juist: 1
+    uitleg: "In productie kan je niet live debuggen, maar wel een snapshot opnemen. Daarvoor heb je de juiste rechten nodig."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Bij een melding als "het saldo klopt niet" ga je als consultant stap voor stap na: welke posten, welke filters, welke boekingsdatum? Je zoekt het moment waarop het verkeerd loopt. **Debuggen** is precies dat, maar dan in de code: je zet de uitvoering op pauze op een gekozen regel en bekijkt welke waarden de variabelen op dat moment hebben.
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### Drie manieren om te publiceren
+
+| Toets | Wat gebeurt er? |
+|---|---|
+| <kbd>F5</kbd> | Compileren, publiceren, de browser openen en de **debugger koppelen** |
+| <kbd>Ctrl+F5</kbd> | Compileren en publiceren, **zonder** debugger |
+| <kbd>Alt+Ctrl+F5</kbd> | **Rapid Application Publish**: alleen de gewijzigde objecten, sneller bij grote projecten |
+
+Bij elke publicatie wordt een `.app`-pakket gemaakt en geïnstalleerd in de sandbox uit launch.json. Een vorige versie van dezelfde app wordt vervangen.
+
+### Breakpoints en stappen
+
+1. Klik links naast een regelnummer, of zet de cursor op de regel en druk <kbd>F9</kbd>. Er verschijnt een rood bolletje: het **breakpoint**.
+2. Publiceer met <kbd>F5</kbd> en voer in BC de actie uit die de code laat lopen.
+3. VS Code springt naar voren en de regel licht geel op. De code staat stil.
+4. Bekijk links in de **Run and Debug**-weergave:
+   - **Variables**: de waarde van elke variabele, ook de velden van records zoals `Rec`;
+   - **Watch**: expressies die je zelf toevoegt;
+   - **Call Stack**: welke procedure welke andere aanriep om hier te komen.
+5. Ga verder met <kbd>F10</kbd> (step over), <kbd>F11</kbd> (step into), <kbd>Shift+F11</kbd> (step out) of <kbd>F5</kbd> (doorgaan tot het volgende breakpoint). Stop met <kbd>Shift+F5</kbd>.
+
+Met `"breakOnError"` in launch.json stopt de debugger ook vanzelf op de regel waar een fout optreedt. Dat is vaak de snelste manier om een foutmelding te begrijpen.
+
+### Debuggen zonder te publiceren
+
+Wil je code van een andere gebruiker of van een achtergrondtaak debuggen, dan gebruik je een configuratie met `"request": "attach"`: VS Code wacht en koppelt zich aan de volgende sessie in de sandbox ("attach and debug next").
+
+### Snapshot debugging
+
+In **productie** kan je niet live debuggen. Daar gebruik je **snapshot debugging**: je start in VS Code een opname, de gebruiker voert de handeling uit, en je stopt de opname. Daarna speel je de opgenomen sessie af in VS Code, met **snappoints** op de regels die je wil bekijken. Je gebruiker heeft daarvoor de permission set **D365 SNAPSHOT DEBUG** nodig.
+
+<Callout type="check">
+De exacte stappen en vereiste rechten voor snapshot debugging kunnen per release wijzigen. Volg de pagina "Snapshot debugging" (zie Bronnen) wanneer je het echt nodig hebt.
+</Callout>
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="Wat er gebeurt als je op F5 drukt">
+  <PublishFlow />
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Je wil weten waarom een korting niet toegepast wordt. Zet een breakpoint op de markers en bekijk de variabelen:
+
+<AnnotatedCode notes={[
+  "Zet hier je **breakpoint** (F9). Zodra code deze procedure aanroept, stopt de uitvoering hier. In het venster **Variables** zie je `SalesLine` met al zijn velden.",
+  "Druk F10 en kijk of de code deze `if` binnengaat. Controleer in Variables het veld `Quantity`: bij een hoeveelheid van 9 wordt er geen korting gegeven.",
+  "`Validate` zet het kortingspercentage en voert de standaardcontroles van dat veld uit, net alsof een gebruiker het intypt.",
+  "Druk F11 op deze regel om in de procedure `GetVolumeDiscountPct` te stappen en te zien welk percentage ze teruggeeft.",
+]}>
+
+```al title="VolumeDiscount.Codeunit.al" mark=5,7,8,9
+codeunit 50103 "ALA Volume Discount"
+{
+    procedure ApplyVolumeDiscount(var SalesLine: Record "Sales Line")
+    begin
+        if SalesLine.Type <> SalesLine.Type::Item then
+            exit;
+        if SalesLine.Quantity >= 10 then
+            SalesLine.Validate("Line Discount %",
+                GetVolumeDiscountPct(SalesLine."No.", SalesLine.Quantity));
+    end;
+
+    local procedure GetVolumeDiscountPct(ItemNo: Code[20]; Qty: Decimal): Decimal
+    begin
+        if Qty >= 100 then
+            exit(10);
+        exit(5);
+    end;
+}
+```
+
+</AnnotatedCode>
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Deze code moet het totaalbedrag van alle regels van een order berekenen. Bij het debuggen zie je dat TotalAmount na de lus altijd gelijk is aan het bedrag van de laatste regel. Waar zit de fout?">
+
+```al
+TotalAmount := 0;
+SalesLine.SetRange("Document Type", SalesHeader."Document Type");
+SalesLine.SetRange("Document No.", SalesHeader."No.");
+if SalesLine.FindSet() then
+    repeat
+        TotalAmount := SalesLine."Line Amount";
+    until SalesLine.Next() = 0;
+```
+
+<Answer>
+
+Op de regel in de lus: `TotalAmount := SalesLine."Line Amount";` **overschrijft** het totaal bij elke regel in plaats van op te tellen. Het moet `TotalAmount += SalesLine."Line Amount";` zijn (of `TotalAmount := TotalAmount + SalesLine."Line Amount";`). Met een breakpoint in de lus en het Variables-venster zie je dat TotalAmount bij elke stap "springt" in plaats van te groeien.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Supportmeldingen:** een goede reproductie (welke gebruiker, welke company, welk document, welke stappen) is voor een developer goud waard. Daarmee kan die meteen een breakpoint zetten op de juiste plek.
+- **Fout in productie:** vraag of snapshot debugging mogelijk is, in plaats van te proberen de fout in een sandbox na te bootsen met andere data.
+- **Samen debuggen:** vraag de developer om het Variables-venster te delen. Als consultant zie je vaak sneller dan een developer dat een waarde functioneel niet klopt ("die klant hoort geen korting te hebben").
+
+<TryIt id="2-7-debug" titel="Je eerste breakpoint">
+Zet in HelloWorld.al een breakpoint op de regel met Message. Druk op F5, open in BC de klantenlijst en bekijk in VS Code het Variables-venster. Druk daarna F5 om verder te gaan.
+</TryIt>
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- **F5** publiceert en debugt, **Ctrl+F5** publiceert zonder debugger, **Alt+Ctrl+F5** publiceert alleen wijzigingen.
+- Met **breakpoints** (F9) en stappen (F10, F11) bekijk je de waarden van variabelen op elk moment.
+- In productie gebruik je **snapshot debugging**, met de permission set D365 SNAPSHOT DEBUG.
+
+<Termen ids={["publish", "breakpoint", "snapshot"]} />
+
+</FastTab>

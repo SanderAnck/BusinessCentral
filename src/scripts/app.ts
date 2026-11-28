@@ -32,7 +32,7 @@ function initThemeToggle() {
 }
 
 /* ---------- Codeblokken: kopieerknop en regelnummers ---------- */
-const langNames: Record<string, string> = { al: 'AL', json: 'JSON', http: 'HTTP', powershell: 'PowerShell', jsonc: 'JSON', xml: 'XML', bash: 'Shell', plaintext: 'Tekst', text: 'Tekst' };
+const langNames: Record<string, string> = { al: 'AL', json: 'JSON', http: 'HTTP', powershell: 'PowerShell', jsonc: 'JSON', xml: 'XML', bash: 'Shell', plaintext: 'Tekst', text: 'Tekst', diff: 'Wijzigingen' };
 
 function enhanceCode() {
   const showLines = load().settings.lineNumbers;

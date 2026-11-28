@@ -1,0 +1,180 @@
+---
+id: "2.8"
+module: 2
+titel: "Snippets, IntelliSense, Go to Definition en de AL Explorer"
+duur: 5
+niveau: basis
+leerdoelen:
+  - sneller code schrijven met snippets en IntelliSense
+  - met Go to Definition en Find All References door code navigeren, ook in de Base App
+  - de AL Explorer gebruiken om objecten en events te vinden
+tags: [snippets, IntelliSense, navigatie, AL Explorer]
+bronnen:
+  - titel: "AL Explorer"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-al-explorer"
+  - titel: "Keyboard shortcuts for AL in Visual Studio Code"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-keyboard-shortcuts"
+  - titel: "AL development environment reference overview"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-reference-overview"
+quiz:
+  - vraag: "Je typt `ttableext` en drukt op Tab. Wat gebeurt er?"
+    opties:
+      - "Er verschijnt een sjabloon voor een tableextension"
+      - "De tabel wordt gepubliceerd"
+      - "Er verschijnt een foutmelding"
+    juist: 0
+    uitleg: "AL-snippets beginnen met `t`, zoals `ttable`, `tpage`, `tcodeunit`, `tpageext` en `ttableext`."
+  - vraag: "Hoe vind je alle plaatsen in je project waar het veld \"ALA Loyalty Points\" gebruikt wordt?"
+    opties:
+      - "`F12` (Go to Definition)"
+      - "`Shift+F12` (Find All References)"
+      - "`Ctrl+Space`"
+    juist: 1
+    uitleg: "Find All References toont elke plek waar een veld, procedure of object gebruikt wordt. Ideaal voor een impactanalyse."
+  - vraag: "Waarvoor is de AL Explorer vooral handig?"
+    opties:
+      - "Om bestanden te hernoemen"
+      - "Om objecten, events en API's in je project en de symbols te doorzoeken en te filteren"
+      - "Om de sandbox te herstarten"
+    juist: 1
+    uitleg: "De AL Explorer is een objectbrowser: filter op type, zoek een event en spring naar de code."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+In BC gebruik je dagelijks het vergrootglas, de filters in een lijst en "Gerelateerde informatie" om van een document naar de posten te springen. Navigeren is het halve werk. In VS Code heb je daar vier hulpmiddelen voor: **snippets** om snel te starten, **IntelliSense** om niet te moeten onthouden hoe alles heet, **Go to Definition** om naar de bron te springen, en de **AL Explorer** om te zoeken in alles wat er bestaat.
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### Snippets
+
+Een snippet is een sjabloon. Typ een kort woord dat met `t` begint en kies het uit de lijst: VS Code zet de structuur van een object klaar, met de cursor op het eerste stuk dat je moet invullen. Met <kbd>Tab</kbd> spring je naar het volgende.
+
+| Snippet | Maakt |
+|---|---|
+| `ttable` | een nieuwe tabel |
+| `ttableext` | een tableextension |
+| `tpage` | een nieuwe pagina (je kiest het type) |
+| `tpageext` | een pageextension |
+| `tcodeunit` | een codeunit |
+| `treport` | een rapport |
+| `tenum` | een enum |
+
+Typ in een `.al`-bestand gewoon `t` en kijk welke snippets er allemaal zijn.
+
+### IntelliSense
+
+Terwijl je typt, stelt VS Code voor wat er kan: na `Customer.` krijg je alle velden en procedures van Customer, met hun datatype. Met <kbd>Ctrl+Space</kbd> vraag je de suggesties zelf op. Ook properties krijg je voorgesteld: typ in een veld `Ca` en je krijgt `Caption`. IntelliSense haalt alles uit je eigen code en uit de **symbols**.
+
+### Navigeren in code
+
+- <kbd>F12</kbd> **Go to Definition**: spring naar de plek waar iets gedefinieerd is. Werkt ook voor objecten van Microsoft: je leest dan de code van de Base App (alleen-lezen).
+- <kbd>Alt+F12</kbd> **Peek Definition**: toont de definitie in een klein venster, zonder je bestand te verlaten.
+- <kbd>Shift+F12</kbd> **Find All References**: alle plaatsen waar iets gebruikt wordt.
+- <kbd>Ctrl+.</kbd> **Quick Fix**: oplossingen voor een waarschuwing, zoals een ontbrekende `using`.
+
+### De AL Explorer
+
+Open ze via de Command Palette met **AL: Open AL Explorer**. Je krijgt een overzicht van alle objecten uit je project en uit de symbols, met filters op objecttype en app. Je kan er ook zoeken naar **events** en **API's**. Zoek je bijvoorbeeld een event om in te haken op het boeken van een verkooporder, dan filter je hier op events in "Sales-Post" (module 6.4).
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="Vier hulpmiddelen: van starten tot zoeken in alles wat bestaat">
+<svg viewBox="0 0 360 260" role="img" aria-labelledby="nav-t nav-d">
+  <title id="nav-t">Hulpmiddelen om code te schrijven en te navigeren</title>
+  <desc id="nav-d">Snippets om een object te starten, IntelliSense tijdens het typen, Go to Definition en Find All References om te navigeren, en de AL Explorer om in alle objecten en events te zoeken.</desc>
+  <defs><marker id="nav-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="dia-arrow" /></marker></defs>
+  <rect x="8" y="10" width="344" height="52" rx="6" class="dia-box--1" />
+  <text x="20" y="32" class="dia-text--bold">1. Starten: snippets</text>
+  <text x="20" y="50" class="dia-text--muted">ttable · tpageext · tcodeunit … + Tab</text>
+  <path d="M180 64v12" class="dia-line" marker-end="url(#nav-arr)" />
+  <rect x="8" y="80" width="344" height="52" rx="6" class="dia-box--2" />
+  <text x="20" y="102" class="dia-text--bold">2. Schrijven: IntelliSense</text>
+  <text x="20" y="120" class="dia-text--muted">Customer. → velden en procedures · Ctrl+Space</text>
+  <path d="M180 134v12" class="dia-line" marker-end="url(#nav-arr)" />
+  <rect x="8" y="150" width="344" height="52" rx="6" class="dia-box--3" />
+  <text x="20" y="172" class="dia-text--bold">3. Navigeren: F12 · Alt+F12 · Shift+F12</text>
+  <text x="20" y="190" class="dia-text--muted">naar de definitie, ook in de Base App · alle verwijzingen</text>
+  <path d="M180 204v12" class="dia-line" marker-end="url(#nav-arr)" />
+  <rect x="8" y="220" width="344" height="36" rx="6" class="dia-box--4" />
+  <text x="20" y="243" class="dia-text--bold">4. Zoeken: AL Explorer (objecten, events, API's)</text>
+</svg>
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Typ `ttableext`, druk op Tab en vul het sjabloon in. Het resultaat:
+
+<AnnotatedCode notes={[
+  "De snippet zet `tableextension Id MyExtension extends MyTargetTable` klaar. Je vult het ID, de naam en (met IntelliSense) de doeltabel in.",
+  "Binnen `fields` biedt IntelliSense je `field` aan. Kies het en vul ID, naam en datatype in.",
+  "Typ `Ca` en kies `Caption` uit de suggesties. IntelliSense kent alle properties die op een veld mogen.",
+  "Ook de waarden van een property krijg je voorgesteld: na `DataClassification = ` toont IntelliSense de mogelijke opties.",
+]}>
+
+```al title="Customer.TableExt.al" mark=1,5,7,8
+tableextension 50100 "ALA Customer" extends Customer
+{
+    fields
+    {
+        field(50100; "ALA Loyalty Points"; Integer)
+        {
+            Caption = 'Loyalty Points';
+            DataClassification = CustomerContent;
+        }
+    }
+}
+```
+
+</AnnotatedCode>
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Je zet je cursor op Sales-Post in deze regel en drukt op F12. Wat zie je?">
+
+```al
+Codeunit.Run(Codeunit::"Sales-Post", SalesHeader);
+```
+
+<Answer>
+
+VS Code opent de broncode van **codeunit 80 "Sales-Post"** uit de **Base Application**, als alleen-lezen bestand uit de symbols. Je ziet de volledige boekingsroutine voor verkoopdocumenten, inclusief de events die Microsoft voorzien heeft. Je kan er niets in wijzigen, maar wel lezen, zoeken (Ctrl+F) en verder navigeren met F12. Zo kan je zelf nagaan wat BC precies doet bij het boeken.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Impactanalyse:** een veld wordt hernoemd of verwijderd? Met **Find All References** zie je in één keer elke pagina, rapport en codeunit die het gebruikt. Dat is je lijst met wat getest moet worden.
+- **Standaardgedrag uitzoeken:** in plaats van te gokken hoe BC een veld berekent, open je de tabel met **Go to Definition** en lees je de `OnValidate`-trigger van het veld.
+- **Events voor een spec:** zoek in de **AL Explorer** naar events rond het proces dat je wil aanpassen. Vermeld ze in je spec als "mogelijk inhaakpunt, te bevestigen door de developer".
+
+<TryIt id="2-8-navigate" titel="Navigeren in de Base App">
+Maak een nieuw bestand, typ ttableext en vul het in voor Item. Zet daarna je cursor op Item en druk op F12. Open vervolgens de AL Explorer en zoek naar codeunit Sales-Post.
+</TryIt>
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- **Snippets** (`ttable`, `tpageext`, …) zetten de structuur van een object klaar.
+- **IntelliSense** (Ctrl+Space) stelt velden, procedures, properties en waarden voor.
+- **F12**, **Shift+F12** en de **AL Explorer** laten je navigeren en zoeken in je eigen code én in die van Microsoft.
+
+<Termen ids={["snippet", "intellisense", "go-to-definition", "al-explorer"]} />
+
+</FastTab>

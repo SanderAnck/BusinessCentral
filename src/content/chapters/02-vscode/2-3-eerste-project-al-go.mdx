@@ -1,0 +1,193 @@
+---
+id: "2.3"
+module: 2
+titel: "Je eerste project: AL: Go!"
+duur: 5
+niveau: basis
+leerdoelen:
+  - "een nieuw AL-project aanmaken met AL: Go!"
+  - de gegenereerde bestanden herkennen en hun rol uitleggen
+  - je project ordenen in mappen met duidelijke bestandsnamen
+tags: [AL Go, project, namespaces]
+bronnen:
+  - titel: "Get started with AL"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-get-started"
+  - titel: "JSON files for AL extension projects"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-json-files"
+quiz:
+  - vraag: "Welke drie bestanden maakt AL: Go! minimaal voor je aan?"
+    opties:
+      - "`app.json`, `.vscode/launch.json` en een voorbeeldbestand `HelloWorld.al`"
+      - "Een `.fob`, een `.txt` en een `.app`"
+      - "Alleen `app.json`"
+    juist: 0
+    uitleg: "app.json beschrijft de app, launch.json de verbinding met je sandbox, en HelloWorld.al is een eerste voorbeeld."
+  - vraag: "Waarom kies je bij AL: Go! voor \"Microsoft cloud sandbox\"?"
+    opties:
+      - "Omdat je naar een online sandbox wil publiceren; VS Code vult launch.json daarvoor in"
+      - "Omdat het sneller compileert"
+      - "Omdat je dan geen app.json nodig hebt"
+    juist: 0
+    uitleg: "De keuze bepaalt de inhoud van launch.json: een cloud-sandbox of je eigen server (bijvoorbeeld een container)."
+  - vraag: "Twee bestanden in je project bevatten `pageextension 50100`. Wat gebeurt er?"
+    opties:
+      - "Niets, de tweede overschrijft de eerste"
+      - "De compiler geeft een fout: een object-ID mag per type maar één keer voorkomen"
+      - "BC kiest willekeurig"
+    juist: 1
+    uitleg: "Per objecttype is het ID uniek binnen je app en binnen de environment."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Een nieuwe company maak je niet van nul: je start met de wizard of kopieert een sjabloon, en daarna pas je de setup aan. Een nieuw AL-project werkt net zo. Het commando **AL: Go!** is de wizard: het vraagt een paar dingen en zet een werkend startproject klaar, inclusief een voorbeeld dat je meteen kan publiceren.
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### AL: Go! stap voor stap
+
+1. Open de Command Palette (<kbd>Ctrl+Shift+P</kbd>) en typ **AL: Go!**.
+2. Kies een **lege map** voor het project, bijvoorbeeld `C:\dev\ala-loyalty`.
+3. Kies de **runtime-versie** die past bij de BC-versie van je sandbox. Twijfel je, neem dan de versie die bij je sandbox hoort (hoofdstuk 2.4).
+4. Kies **Microsoft cloud sandbox** voor een online sandbox, of **Your own server** voor een container of on-prem server.
+5. VS Code opent het nieuwe project. Bij een cloud-sandbox vraagt het je om aan te melden en de **symbols** te downloaden (hoofdstuk 2.6).
+
+### Wat staat er dan in je map?
+
+- **`app.json`**: de identiteitskaart van de extensie: naam, publisher, versie, ID-range en dependencies.
+- **`.vscode/launch.json`**: naar welke sandbox VS Code publiceert en welke pagina het opent.
+- **`HelloWorld.al`**: een voorbeeld-`pageextension` op de klantenlijst.
+- **`.alpackages/`**: verschijnt na het downloaden van de symbols.
+
+Druk op <kbd>F5</kbd> en het voorbeeld wordt gepubliceerd: de klantenlijst opent met de melding "App published: Hello world". Daarmee weet je dat de hele keten werkt.
+
+### Ordenen: mappen en bestandsnamen
+
+`HelloWorld.al` gooi je na de test weg. Voor echte projecten spreek je een structuur af:
+
+- alle code in een map **`src/`**, met submappen per functioneel domein (`Customer`, `Sales`, `Setup`, …);
+- één object per bestand;
+- een bestandsnaam volgens het patroon **`<Naam>.<Objecttype>.al`**, bijvoorbeeld `Customer.TableExt.al`, `LoyaltySetup.Table.al`, `CustomerCard.PageExt.al`.
+
+### Namespaces
+
+Recente versies van AL: Go! zetten bovenaan het bestand een `namespace` en `using`-regels. Een **namespace** is een soort familienaam voor je objecten, zodat twee apps elk een object met dezelfde naam kunnen hebben zonder botsing. Met **using** zeg je welke namespaces van Microsoft je gebruikt, bijvoorbeeld `Microsoft.Sales.Customer` voor de klantobjecten. Namespaces zijn nieuw sinds BC 23. Oudere code heeft ze niet, en dat werkt ook nog.
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="Van het startproject van AL: Go! naar een geordend project">
+<svg viewBox="0 0 360 260" role="img" aria-labelledby="tree-t tree-d">
+  <title id="tree-t">Projectstructuur</title>
+  <desc id="tree-d">Links het project zoals AL: Go! het aanmaakt, met app.json, launch.json en HelloWorld.al. Rechts het geordende project met een src-map met submappen Customer en Setup.</desc>
+  <defs><marker id="tree-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="dia-arrow" /></marker></defs>
+  <rect x="8" y="10" width="150" height="160" rx="6" class="dia-box--2" />
+  <text x="20" y="32" class="dia-text--bold">Na AL: Go!</text>
+  <text x="20" y="58" class="dia-text">ala-loyalty/</text>
+  <text x="32" y="80" class="dia-text">.alpackages/</text>
+  <text x="32" y="102" class="dia-text">.vscode/launch.json</text>
+  <text x="32" y="124" class="dia-text">app.json</text>
+  <text x="32" y="146" class="dia-text">HelloWorld.al</text>
+  <path d="M162 90h28" class="dia-line" marker-end="url(#tree-arr)" />
+  <rect x="194" y="10" width="158" height="240" rx="6" class="dia-box--1" />
+  <text x="206" y="32" class="dia-text--bold">Geordend</text>
+  <text x="206" y="58" class="dia-text">ala-loyalty/</text>
+  <text x="218" y="78" class="dia-text">.alpackages/</text>
+  <text x="218" y="98" class="dia-text">.vscode/</text>
+  <text x="218" y="118" class="dia-text">src/</text>
+  <text x="230" y="138" class="dia-text">Customer/</text>
+  <text x="242" y="156" class="dia-text--muted">Customer.TableExt.al</text>
+  <text x="242" y="172" class="dia-text--muted">CustomerCard.PageExt.al</text>
+  <text x="230" y="192" class="dia-text">Setup/</text>
+  <text x="242" y="210" class="dia-text--muted">LoyaltySetup.Table.al</text>
+  <text x="218" y="232" class="dia-text">app.json</text>
+</svg>
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Zo ziet het voorbeeldbestand van AL: Go! er ongeveer uit (de exacte tekst verschilt per versie van de AL-extensie):
+
+<AnnotatedCode notes={[
+  "Gewone commentaarregels. Alles na `//` negeert de compiler.",
+  "De **namespace** van dit bestand. AL: Go! vult de publisher en projectnaam in; je past dit aan naar je eigen afspraak, bijvoorbeeld `ALAcademy.Loyalty`.",
+  "Met `using` maak je de objecten uit een namespace van Microsoft beschikbaar. \"Customer List\" zit in `Microsoft.Sales.Customer`.",
+  "Een pageextension op de klantenlijst. Het ID `50100` valt in de `idRanges` van app.json.",
+  "De trigger `OnOpenPage` gaat af bij het openen van de pagina en toont het bericht.",
+]}>
+
+```al title="HelloWorld.al" mark=1,5,7,9,11
+// Welcome to your new AL extension.
+// Remember that object names and IDs should be unique across all extensions.
+// AL snippets start with t*, like tpageext - give them a try and happy coding!
+
+namespace DefaultPublisher.ALProject1;
+
+using Microsoft.Sales.Customer;
+
+pageextension 50100 CustomerListExt extends "Customer List"
+{
+    trigger OnOpenPage();
+    begin
+        Message('App published: Hello world');
+    end;
+}
+```
+
+</AnnotatedCode>
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Een collega voegt dit bestand toe aan het project van hierboven. Waarom compileert het niet?">
+
+```al title="src/Customer/CustomerCard.PageExt.al"
+namespace DefaultPublisher.ALProject1;
+
+using Microsoft.Sales.Customer;
+
+pageextension 50100 "ALA Customer Card" extends "Customer Card"
+{
+}
+```
+
+<Answer>
+
+Het ID **50100** wordt al gebruikt door de `pageextension` in `HelloWorld.al`. Per objecttype mag een ID maar één keer voorkomen, dus de compiler geeft een fout. Oplossing: een ander vrij ID uit de range geven (bijvoorbeeld 50101), of `HelloWorld.al` verwijderen nu het project echt start. Dat de bestandsnamen en de objectnamen verschillen, verandert daar niets aan.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Repository van een partner beoordelen:** een duidelijke mappenstructuur en bestandsnamen zoals `Customer.TableExt.al` tonen dat er afspraken zijn. Eén map met honderd bestanden zonder structuur is een waarschuwing.
+- **Demo's:** met AL: Go! en een kleine pageextension heb je in tien minuten een demo-extensie om een idee te tonen aan een klant.
+- **Namespaces in specs:** je hoeft ze niet te specificeren, maar weet dat code met `using Microsoft.Sales...` gewoon moderne AL is en geen andere taal.
+
+<TryIt id="2-3-al-go" titel="Je eerste project">
+Maak met AL: Go! een project in een lege map, kies Microsoft cloud sandbox en meld je aan. Druk op F5 en controleer of de klantenlijst opent met het Hello world-bericht.
+</TryIt>
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- **AL: Go!** maakt een startproject met `app.json`, `.vscode/launch.json` en `HelloWorld.al`.
+- Orden echte projecten in `src/` met submappen en bestandsnamen zoals `Customer.TableExt.al`.
+- **Namespaces** en `using` zijn moderne AL (sinds BC 23) en voorkomen naambotsingen.
+
+<Termen ids={["al-go", "app-json", "launch-json"]} />
+
+</FastTab>
