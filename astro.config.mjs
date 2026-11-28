@@ -6,8 +6,8 @@ import { shikiThemes, shikiLangs, metaTransformer } from './src/data/shiki.mjs';
 
 // GitHub Pages: https://<gebruiker>.github.io/<repo>/
 // SITE en BASE kunnen via de omgeving overschreven worden (zie de workflow).
-const site = process.env.SITE_URL ?? 'https://sanderanck.github.io';
-const base = process.env.BASE_PATH ?? '/BusinessCentral';
+const site = process.env.SITE_URL || 'https://sanderanck.github.io';
+const base = process.env.BASE_PATH || '/BusinessCentral';
 
 export default defineConfig({
   site,

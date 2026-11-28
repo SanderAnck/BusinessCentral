@@ -9,24 +9,24 @@ const chapters = await getChapters();
     <h1>Modules</h1>
     <p>Kies een module. Elke module is een reeks hoofdstukken van ongeveer 5 minuten.</p>
   </div>
-  <div class="listpage" role="table" aria-label="Modules">
-    <div class="listpage__head" role="row">
-      <span role="columnheader">Module</span><span role="columnheader">Hfdst.</span><span role="columnheader">Status</span>
+  <div class="listpage" aria-label="Modules">
+    <div class="listpage__head" aria-hidden="true">
+      <span>Module</span><span>Hfdst.</span><span>Status</span>
     </div>
     {modules.map((m) => {
       const ids = chapters.filter((c) => c.data.module === m.nr).map((c) => c.data.id);
       const open = ids.length > 0;
       return open ? (
-        <a class="listpage__row" role="row" href={url(`modules/${m.nr}/`)} data-ids={ids.join(',')}>
-          <span class="listpage__title" role="cell"><strong>{m.nr}. {m.titel}</strong><span>{m.beschrijving}</span></span>
-          <span class="listpage__num" role="cell">{ids.length}</span>
-          <span role="cell"><span class="status" data-status>Nieuw</span></span>
+        <a class="listpage__row" href={url(`modules/${m.nr}/`)} data-ids={ids.join(',')}>
+          <span class="listpage__title"><strong>{m.nr}. {m.titel}</strong><span>{m.beschrijving}</span></span>
+          <span class="listpage__num">{ids.length}</span>
+          <span><span class="status" data-status>Nieuw</span></span>
         </a>
       ) : (
-        <div class="listpage__row listpage__row--disabled" role="row">
-          <span class="listpage__title" role="cell"><strong>{m.nr}. {m.titel}</strong><span>{m.beschrijving}</span></span>
-          <span class="listpage__num" role="cell">{m.gepland}</span>
-          <span role="cell"><span class="status status--soon">Fase {m.fase}</span></span>
+        <div class="listpage__row listpage__row--disabled">
+          <span class="listpage__title"><strong>{m.nr}. {m.titel}</strong><span>{m.beschrijving}</span></span>
+          <span class="listpage__num">{m.gepland}</span>
+          <span><span class="status status--soon">Fase {m.fase}</span></span>
         </div>
       );
     })}

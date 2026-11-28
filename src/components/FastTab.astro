@@ -7,7 +7,7 @@ const { title, hint, open = true, id } = Astro.props;
 <details class="fasttab" open={open} id={id ?? slugify(title)} data-fasttab={title}>
   <summary>
     <Icon name="chevron" class="fasttab__chev" size={16} />
-    <span>{title}</span>
+    <h2 class="fasttab__title">{title}</h2>
     {hint && <span class="fasttab__hint">{hint}</span>}
   </summary>
   <div class="fasttab__body prose"><slot /></div>

@@ -24,15 +24,15 @@ const totaal = items.reduce((s, c) => s + c.data.duur, 0);
     <div class="card__title card__title--row" style="margin-bottom:6px"><span>Voortgang</span><span class="small muted"><span id="mod-n">0</span>/{items.length} voltooid</span></div>
     <div class="progress"><span id="mod-bar"></span></div>
   </div>
-  <div class="listpage" role="table" aria-label={`Hoofdstukken van module ${mod.nr}`}>
-    <div class="listpage__head" role="row">
-      <span role="columnheader">Titel</span><span role="columnheader">Duur</span><span role="columnheader">Status</span>
+  <div class="listpage" aria-label={`Hoofdstukken van module ${mod.nr}`}>
+    <div class="listpage__head" aria-hidden="true">
+      <span>Titel</span><span>Duur</span><span>Status</span>
     </div>
     {items.map((c) => (
-      <a class="listpage__row" role="row" href={chapterUrl(c.data.id)} data-id={c.data.id}>
-        <span class="listpage__title" role="cell"><strong>{c.data.id} {c.data.titel}</strong><span>{c.data.leerdoelen[0]}</span></span>
-        <span class="listpage__num" role="cell">{c.data.duur} min</span>
-        <span role="cell"><span class="status" data-status>Nieuw</span></span>
+      <a class="listpage__row" href={chapterUrl(c.data.id)} data-id={c.data.id}>
+        <span class="listpage__title"><strong>{c.data.id} {c.data.titel}</strong><span>{c.data.leerdoelen[0]}</span></span>
+        <span class="listpage__num">{c.data.duur} min</span>
+        <span><span class="status" data-status>Nieuw</span></span>
       </a>
     ))}
   </div>

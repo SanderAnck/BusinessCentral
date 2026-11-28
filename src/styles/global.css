@@ -5,8 +5,8 @@
 
 :root {
   /* Accent (teal, zoals links en primaire acties in BC) */
-  --accent: #00807a;
-  --accent-hover: #006b66;
+  --accent: #006f6a;
+  --accent-hover: #005a56;
   --accent-soft: #e0f2f1;
   --accent-contrast: #ffffff;
 
@@ -555,7 +555,9 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 @media (min-width: 720px) { .cheat-grid { grid-template-columns: 1fr 1fr; } }
 .cheat-table { font-size: 0.875rem; }
 .cheat-table td, .cheat-table th { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-.cheat-table td:first-child { white-space: nowrap; }
+.cheat-table td:first-child { width: 45%; }
+.cheat-table code { overflow-wrap: anywhere; }
+.cheat-grid > * { min-width: 0; }
 
 @media (min-width: 900px) {
   .bottomnav { left: 50%; transform: translateX(-50%); width: 560px; bottom: 12px; border-radius: 8px; border: 1px solid var(--border); box-shadow: var(--shadow-16); padding-bottom: 0; height: var(--bottomnav-h); }
@@ -578,3 +580,4 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 .pair { display: grid; gap: 12px; min-width: 0; }
 .pair > * { min-width: 0; }
 @media (min-width: 820px) { .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; } }
+.fasttab__title { font-size: 1rem; font-weight: 600; margin: 0; }

@@ -1,0 +1,113 @@
+---
+# Kopieer dit bestand naar src/content/chapters/<NN-module>/<id>-<korte-naam>.mdx
+# bv. src/content/chapters/03-al-basis/3-1-syntax.mdx
+id: "3.1"                      # module.hoofdstuk, tussen quotes
+module: 3                      # nummer van de module (zie src/data/modules.ts)
+titel: "Titel van het hoofdstuk"
+duur: 5                        # leestijd in minuten
+niveau: basis                  # basis | gemiddeld | gevorderd
+leerdoelen:                    # verschijnt als FastTab "Leerdoel" ("Na dit hoofdstuk kan je: …")
+  - "eerste leerdoel"
+  - "tweede leerdoel"
+tags: [tag1, tag2]
+bronnen:                       # minstens één link naar Microsoft Learn
+  - titel: "Naam van de pagina"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/"
+quiz:                          # 2 tot 4 vragen; juist = index van het juiste antwoord (vanaf 0)
+  - vraag: "Vraag één?"
+    opties: ["Antwoord A", "Antwoord B", "Antwoord C"]
+    juist: 0
+    uitleg: "Waarom A juist is."
+  - vraag: "Vraag twee?"
+    opties: ["Antwoord A", "Antwoord B"]
+    juist: 1
+    uitleg: "Waarom B juist is."
+---
+
+{/* Alle componenten hieronder zijn beschikbaar zonder import. De acht FastTabs zijn verplicht, in deze volgorde. */}
+
+<FastTab title="Brug vanuit functioneel">
+
+Koppel het concept aan iets wat een consultant kent. "Je kent de Klantenkaart. Technisch is dat …"
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### Tussenkopje
+
+Korte uitleg, één concept. Gebruik `inline code` voor objectnamen.
+
+<Callout type="legacy">Iets wat je nog bij klanten tegenkomt.</Callout>
+<Callout type="check">Iets wat in de documentatie gecontroleerd moet worden.</Callout>
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="Bijschrift van het diagram">
+  {/* Inline SVG (gebruik class="dia-box--1", "dia-text", … en text-anchor="middle") of een component uit src/components/diagrams */}
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+<AnnotatedCode notes={[
+  "Uitleg bij marker 1 (regel 1).",
+  "Uitleg bij marker 2 (regel 3).",
+]}>
+
+```al title="Bestandsnaam.Codeunit.al" mark=1,3
+codeunit 50100 "ALA Example"
+{
+    procedure DoSomething()
+    begin
+    end;
+}
+```
+
+</AnnotatedCode>
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Wat doet deze code? / Waar zit de fout?">
+
+```al
+// code
+```
+
+<Answer>
+
+Het antwoord.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- Hoe gebruik je dit in specs, gesprekken met developers of impactanalyses?
+
+<TryIt id="3-1-unieke-id" titel="Korte titel">
+Een opdracht voor later aan de laptop.
+</TryIt>
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- Bullet 1
+- Bullet 2
+- Bullet 3
+
+<Termen ids={["extensie"]} />
+
+</FastTab>
