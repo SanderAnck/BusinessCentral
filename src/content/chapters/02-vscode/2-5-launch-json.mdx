@@ -1,0 +1,202 @@
+---
+id: "2.5"
+module: 2
+titel: "launch.json en verbinden met je sandbox"
+duur: 5
+niveau: basis
+leerdoelen:
+  - een launch.json-configuratie lezen en aanpassen
+  - meerdere sandboxes in één project instellen
+  - de risico's van schemaUpdateMode inschatten
+tags: [launch.json, sandbox, publiceren]
+bronnen:
+  - titel: "Launch JSON settings for Business Central AL"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-json-launch-file"
+  - titel: "Sandbox environments for Business Central development"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-sandbox-overview"
+quiz:
+  - vraag: "Welke property zegt naar welke sandbox VS Code publiceert?"
+    opties:
+      - "`startupObjectId`"
+      - "`environmentName`"
+      - "`breakOnError`"
+    juist: 1
+    uitleg: "`environmentName` is de naam van de environment zoals in het admin center. `environmentType` zegt dat het een sandbox is."
+  - vraag: "Wat doet `\"schemaUpdateMode\": \"Recreate\"`?"
+    opties:
+      - "Het bewaart alle data"
+      - "Het verwijdert de tabellen van je extensie en maakt ze opnieuw aan: de data van je extensie is weg"
+      - "Het maakt een back-up"
+    juist: 1
+    uitleg: "Recreate is handig in een lege dev-sandbox, maar gevaarlijk waar testers data ingevoerd hebben."
+  - vraag: "Wat gebeurt er met `\"startupObjectId\": 22` en `\"startupObjectType\": \"Page\"`?"
+    opties:
+      - "Na het publiceren opent de browser page 22, de klantenlijst"
+      - "Table 22 wordt leeggemaakt"
+      - "Het object 22 wordt gepubliceerd"
+    juist: 0
+    uitleg: "Het startobject is de pagina die opent na het publiceren. Kies een pagina waarop je je wijziging meteen ziet."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Wanneer je een gebruiker uitlegt hoe hij of zij moet inloggen in de testomgeving, geef je drie dingen: welke tenant, welke environment en welke company. **launch.json** is datzelfde briefje, maar voor VS Code. Het zegt met welke environment VS Code verbindt, welke pagina het opent na het publiceren en hoe het met de data van je extensie omgaat.
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### Waar staat het?
+
+In de map **`.vscode`** van je project. AL: Go! maakt een eerste versie. Je kan meerdere **configuraties** in hetzelfde bestand zetten, bijvoorbeeld één voor je dev-sandbox en één voor een container. Je kiest ze in de **Run and Debug**-weergave, of bij het publiceren als VS Code ernaar vraagt.
+
+### De belangrijkste properties
+
+| Property | Betekenis |
+|---|---|
+| `name` | Een naam voor jezelf, zichtbaar in VS Code |
+| `type`, `request` | Altijd `al` en `launch` voor publiceren |
+| `environmentType` | `Sandbox` voor een online sandbox |
+| `environmentName` | De naam van de environment, zoals in het admin center |
+| `tenant` | Optioneel: de tenant (ID of domeinnaam), als je in meerdere tenants werkt |
+| `startupObjectType`, `startupObjectId` | Welk object opent na het publiceren |
+| `breakOnError` | Stopt de debugger bij een fout |
+| `schemaUpdateMode` | Hoe BC omgaat met wijzigingen aan je tabellen |
+
+### Aanmelden
+
+Bij de eerste keer publiceren opent VS Code een aanmeldvenster van Microsoft. Je meldt je aan met een account dat in de tenant bestaat. VS Code onthoudt de aanmelding. Je account heeft in de sandbox de rechten nodig om extensies te publiceren.
+
+<Callout type="check">
+Welke permission set nodig is om vanuit VS Code te publiceren (bijvoorbeeld voor een gastaccount of delegated admin), staat op de pagina over sandbox environments (zie Bronnen). Controleer het als publiceren faalt met een rechtenfout.
+</Callout>
+
+### schemaUpdateMode: let op je data
+
+- **`Synchronize`** (standaard): BC past de tabellen aan en bewaart de data. Een "destructieve" wijziging, zoals een veld verwijderen of een datatype veranderen, wordt geweigerd.
+- **`Recreate`**: de tabellen van je extensie worden verwijderd en opnieuw gemaakt. **Alle data van je extensie is weg.** Handig in een lege dev-sandbox.
+- **`ForceSync`**: forceert de wijziging, ook als daardoor data verloren gaat. Alleen voor development.
+
+In productie bestaan deze opties niet: daar zorgen **upgrade-codeunits** ervoor dat data veilig meegaat (module 9.3).
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="launch.json beantwoordt drie vragen: waar naartoe, wat openen, en wat met de data">
+<svg viewBox="0 0 360 230" role="img" aria-labelledby="lj-t lj-d">
+  <title id="lj-t">Wat launch.json regelt</title>
+  <desc id="lj-d">Drie vragen: waar publiceer ik naartoe (environmentType, environmentName, tenant), wat opent er (startupObjectType en startupObjectId) en wat gebeurt er met de data (schemaUpdateMode).</desc>
+  <rect x="8" y="10" width="344" height="62" rx="6" class="dia-box--1" />
+  <text x="20" y="32" class="dia-text--bold">1. Waar naartoe?</text>
+  <text x="20" y="52" class="dia-text">environmentType · environmentName · tenant</text>
+  <rect x="8" y="82" width="344" height="62" rx="6" class="dia-box--2" />
+  <text x="20" y="104" class="dia-text--bold">2. Wat opent er na het publiceren?</text>
+  <text x="20" y="124" class="dia-text">startupObjectType · startupObjectId</text>
+  <rect x="8" y="154" width="344" height="68" rx="6" class="dia-box--4" />
+  <text x="20" y="176" class="dia-text--bold">3. Wat met de data van je extensie?</text>
+  <text x="20" y="196" class="dia-text">schemaUpdateMode: Synchronize · Recreate · ForceSync</text>
+  <text x="20" y="213" class="dia-text--muted">Recreate en ForceSync kunnen data wissen</text>
+</svg>
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Een launch.json met een dev-sandbox en een test-sandbox:
+
+<AnnotatedCode notes={[
+  "`configurations` is een lijst: elke configuratie is een doel waarnaar je kan publiceren.",
+  "Herkenbare naam. Die kies je in VS Code bij het publiceren.",
+  "Online sandbox met de naam zoals in het admin center. Hoofdletters doen er niet toe, de spelling wel.",
+  "Na het publiceren opent page 22, de Customer List.",
+  "De debugger stopt bij elke fout, behalve fouten die in een TryFunction opgevangen worden.",
+  "In de lege dev-sandbox mag Recreate: snel, maar alle data van de extensie gaat verloren.",
+  "De test-sandbox van de key users: hier altijd Synchronize, zodat hun testdata blijft bestaan.",
+]}>
+
+```json title=".vscode/launch.json" mark=3,5,8,11,13,15,22
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ALA dev-sandbox",
+      "type": "al",
+      "request": "launch",
+      "environmentType": "Sandbox",
+      "environmentName": "SANDBOX-DEV",
+      "startupObjectType": "Page",
+      "startupObjectId": 22,
+      "launchBrowser": true,
+      "breakOnError": "ExcludeTry",
+      "enableLongRunningSqlStatements": true,
+      "schemaUpdateMode": "Recreate"
+    },
+    {
+      "name": "ALA test-sandbox",
+      "type": "al",
+      "request": "launch",
+      "environmentType": "Sandbox",
+      "environmentName": "SANDBOX-TEST",
+      "startupObjectType": "Page",
+      "startupObjectId": 22,
+      "schemaUpdateMode": "Synchronize"
+    }
+  ]
+}
+```
+
+</AnnotatedCode>
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="De key users testen al een week in SANDBOX-TEST en hebben loyaltypunten ingevoerd. Een developer publiceert met deze configuratie. Wat gebeurt er?">
+
+```json
+{
+  "name": "Test",
+  "type": "al",
+  "request": "launch",
+  "environmentType": "Sandbox",
+  "environmentName": "SANDBOX-TEST",
+  "schemaUpdateMode": "Recreate"
+}
+```
+
+<Answer>
+
+Door **`Recreate`** worden de tabellen (en tabelextensies) van de extensie verwijderd en opnieuw aangemaakt. Alle loyaltypunten die de key users ingevoerd hebben, zijn weg. De standaarddata van BC blijft wel bestaan, want Recreate raakt alleen de tabellen van de extensie zelf. Voor een gedeelde test-sandbox hoort hier **`Synchronize`** te staan.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **"Mijn testdata is weg":** vraag als eerste welke `schemaUpdateMode` er gebruikt werd bij de laatste publicatie.
+- **Afspraken per environment:** leg in het project vast welke sandbox voor development is en welke voor testen. Liefst publiceert niemand handmatig naar de test-sandbox, maar gaat dat via een pipeline (module 9.5).
+- **Demo voorbereiden:** zet `startupObjectId` op de pagina die je wil tonen. Na F5 sta je meteen op de juiste plek.
+
+<TryIt id="2-5-launch" titel="launch.json instellen">
+Open .vscode/launch.json in je project. Zet environmentName op de naam van je eigen sandbox en startupObjectId op 21 (Customer Card). Publiceer met Ctrl+F5 en controleer dat de klantenkaart opent.
+</TryIt>
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- **launch.json** zegt naar welke environment je publiceert, welk object opent en hoe BC met je tabellen omgaat.
+- Je kan meerdere configuraties hebben, bijvoorbeeld voor een dev- en een test-sandbox.
+- **`Recreate`** en **`ForceSync`** kunnen data van je extensie wissen; gebruik ze alleen in een eigen dev-sandbox.
+
+<Termen ids={["launch-json", "sandbox", "publish"]} />
+
+</FastTab>

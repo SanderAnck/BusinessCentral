@@ -1,0 +1,26 @@
+---
+import Arrow from './Arrow.astro';
+const layers = [
+  { y: 30, cls: 'dia-box--1', t: 'Jouw extensie (PTE)', s: 'bv. "ALA Customer Loyalty"' },
+  { y: 100, cls: 'dia-box--3', t: 'Base Application', s: 'Sales, Purchase, Finance, Inventory, …' },
+  { y: 170, cls: 'dia-box--2', t: 'Business Foundation', s: 'o.a. nummerreeksen (No. Series)' },
+  { y: 240, cls: 'dia-box--2', t: 'System Application', s: 'e-mail, Azure AD/Entra, telemetrie, …' },
+  { y: 310, cls: 'dia-box', t: 'System (platform)', s: 'runtime-objecten en AL-taal' },
+];
+---
+<svg viewBox="0 0 360 380" role="img" aria-labelledby="dep-t dep-d">
+  <title id="dep-t">Dependency-lagen</title>
+  <desc id="dep-d">Van boven naar onder: jouw extensie hangt af van de Base Application, die afhangt van Business Foundation, System Application en het platform. Pijlen wijzen naar waar je van afhangt.</desc>
+  <Arrow id="dep-arr" />
+  {layers.map((l, i) => (
+    <g>
+      <rect x="40" y={l.y} width="280" height="50" rx="4" class={l.cls} />
+      <text x="180" y={l.y + 22} text-anchor="middle" class="dia-text--bold">{l.t}</text>
+      <text x="180" y={l.y + 39} text-anchor="middle" class="dia-text--muted">{l.s}</text>
+      {i < layers.length - 1 && <path d={`M180 ${l.y + 52}v16`} class="dia-line" marker-end="url(#dep-arr)" />}
+    </g>
+  ))}
+  <text x="330" y="200" class="dia-text--muted" transform="rotate(90 330 200)" text-anchor="middle">hangt af van ↓</text>
+  <rect x="10" y="94" width="342" height="276" rx="6" fill="none" class="dia-line dia-line--dash" />
+  <text x="16" y="88" class="dia-text--muted">"application": "x.0.0.0" in app.json dekt dit blok</text>
+</svg>

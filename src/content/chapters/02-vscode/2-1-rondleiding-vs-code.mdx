@@ -1,0 +1,167 @@
+---
+id: "2.1"
+module: 2
+titel: Rondleiding door VS Code
+duur: 5
+niveau: basis
+leerdoelen:
+  - de onderdelen van VS Code benoemen en terugvinden
+  - de Command Palette gebruiken om commando's te starten
+  - de belangrijkste sneltoetsen toepassen
+tags: [VS Code, sneltoetsen]
+bronnen:
+  - titel: "Visual Studio Code: user interface"
+    url: "https://code.visualstudio.com/docs/editing/getting-started/userinterface"
+  - titel: "Keyboard shortcuts for AL in Visual Studio Code"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-keyboard-shortcuts"
+quiz:
+  - vraag: "Met welke sneltoets open je de Command Palette op Windows?"
+    opties:
+      - "`Ctrl+P`"
+      - "`Ctrl+Shift+P`"
+      - "`Ctrl+Alt+F1`"
+    juist: 1
+    uitleg: "`Ctrl+Shift+P` opent de Command Palette. `Ctrl+P` opent een bestand op naam. `Ctrl+Alt+F1` is de paginainspectie in BC zelf."
+  - vraag: "Waar zie je alle compileerfouten van je project?"
+    opties:
+      - "In de Status Bar alleen"
+      - "In het Problems-venster in het Panel"
+      - "In de Explorer"
+    juist: 1
+    uitleg: "Het Problems-venster (`Ctrl+Shift+M`) toont alle fouten en waarschuwingen. De Status Bar toont enkel het aantal."
+  - vraag: "Wat is een AL-project in VS Code eigenlijk?"
+    opties:
+      - "Een database"
+      - "Een gewone map met tekstbestanden, waaronder app.json"
+      - "Een .fob-bestand"
+    juist: 1
+    uitleg: "Een AL-project is een map. Daardoor kan je het eenvoudig in Git bewaren en met collega's delen."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+De eerste keer dat je de BC-webclient opende, zocht je ook even: waar is het zoekvenster, waar de action bar, waar de FactBox? Na een week dacht je er niet meer over na. VS Code werkt net zo. Het ziet er drukker uit dan het is: er zijn zes zones, en de belangrijkste sneltoets is dezelfde als het vergrootglas in BC. **Ctrl+Shift+P** is je "Vertel me wat u wilt doen".
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### De zes zones
+
+1. **Command Palette en zoekbalk** (bovenaan): het startpunt voor elk commando.
+2. **Activity Bar** (helemaal links): kies welk zijpaneel je ziet.
+3. **Side Bar / Explorer**: de bestanden van je project.
+4. **Editor**: hier schrijf en lees je code, met een tab per open bestand.
+5. **Panel** (onderaan): Problems, Output, Terminal en Debug Console.
+6. **Status Bar** (onderste balk): Git-branch, aantal fouten, taal en cursorpositie.
+
+### De Command Palette
+
+Alles wat VS Code en de AL-extensie kunnen, start je via de Command Palette. Typ een paar letters en kies. Voor AL begint elk commando met `AL:`, bijvoorbeeld `AL: Go!`, `AL: Download Symbols` of `AL: Publish`. Je hoeft de sneltoetsen dus niet allemaal te kennen: je kan ze opzoeken in de palette, en daar staat de sneltoets er meteen naast.
+
+### Een project is een map
+
+Een AL-project is gewoon een map op je schijf. Je opent ze met **File > Open Folder**. VS Code toont alle bestanden in de Explorer. Daarom is versiebeheer met Git zo eenvoudig: elke wijziging is een gewijzigd tekstbestand.
+
+### Sneltoetsen om te onthouden
+
+| Sneltoets (Windows) | Wat |
+|---|---|
+| <kbd>Ctrl+Shift+P</kbd> | Command Palette |
+| <kbd>Ctrl+P</kbd> | Bestand openen op naam |
+| <kbd>Ctrl+Shift+F</kbd> | Zoeken in alle bestanden |
+| <kbd>Ctrl+`</kbd> | Terminal tonen of verbergen |
+| <kbd>Ctrl+Shift+M</kbd> | Problems-venster |
+| <kbd>Ctrl+B</kbd> | Side Bar tonen of verbergen |
+
+Op macOS vervang je <kbd>Ctrl</kbd> door <kbd>Cmd</kbd>. Alle sneltoetsen staan ook in de Spiekbrief.
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+Tik op de genummerde punten om elk onderdeel uitgelegd te krijgen.
+
+<VsCodeMock />
+
+<p class="small muted">Nagebouwd in HTML en CSS, geen screenshot. Het echte VS Code ziet er afhankelijk van je thema iets anders uit.</p>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+VS Code-instellingen zijn ook gewoon JSON. Per project kan je ze in `.vscode/settings.json` zetten, zodat iedereen in het team dezelfde instellingen heeft. Een goed vertrekpunt:
+
+<AnnotatedCode notes={[
+  "Formatteert je AL-code automatisch bij het bewaren: inspringen en spaties worden netjes gezet.",
+  "Bewaart bestanden automatisch na een korte pauze. Handig: je vergeet nooit te bewaren voor je publiceert.",
+  "Zet de code-analyzers van de AL-extensie aan, zodat je tijdens het typen waarschuwingen krijgt over stijl en goede praktijken.",
+  "Welke analyzers? `${CodeCop}` controleert de AL-richtlijnen, `${UICop}` de pagina's. In module 9.2 zie je ze allemaal.",
+]}>
+
+```json title=".vscode/settings.json" mark=2,3,4,5
+{
+  "editor.formatOnSave": true,
+  "files.autoSave": "afterDelay",
+  "al.enableCodeAnalysis": true,
+  "al.codeAnalyzers": ["${CodeCop}", "${UICop}"],
+  "editor.rulers": [120]
+}
+```
+
+</AnnotatedCode>
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Je opent dit bestand en de Status Bar toont 1 fout. Waar staat de rode kronkellijn, en waarom?">
+
+```al
+tableextension 50100 "ALA Customer" extends Customer
+{
+    fields
+    {
+        field(50100; "ALA Loyalty Points"; Interger)
+        {
+            Caption = 'Loyalty Points';
+            DataClassification = CustomerContent;
+        }
+    }
+}
+```
+
+<Answer>
+
+Onder `Interger` op regel 5. Dat is een tikfout voor het datatype `Integer`, en de compiler kent geen type met die naam. Het Problems-venster toont de fout met bestandsnaam, regel en kolom. Een klik erop brengt je naar de juiste plek in de Editor. Zodra je het corrigeert, verdwijnt de fout en wordt de teller in de Status Bar 0.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Meekijken met een developer:** vraag om het Problems-venster te openen. Zie je daar tientallen waarschuwingen, dan is dat een signaal over codekwaliteit, ook als de app "werkt".
+- **Code van een partner lezen:** met <kbd>Ctrl+Shift+F</kbd> zoek je in een hele repository naar bijvoorbeeld een veldnaam. Zo vind je snel alle plekken waar "Credit Limit (LCY)" gebruikt wordt.
+- **Remote sessies:** omdat alles in de Command Palette zit, kan je een developer eenvoudig sturen: "open de palette en typ Download Symbols".
+
+<TryIt id="2-1-tour" titel="VS Code verkennen">
+Open VS Code en probeer elke sneltoets uit de tabel. Open een willekeurige map met File > Open Folder en zoek met Ctrl+Shift+F naar een woord.
+</TryIt>
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- VS Code heeft zes zones: Command Palette, Activity Bar, Explorer, Editor, Panel en Status Bar.
+- **Ctrl+Shift+P** opent de Command Palette; alle AL-commando's beginnen met `AL:`.
+- Een AL-project is een **map met tekstbestanden**, ideaal voor Git.
+
+<Termen ids={["vscode", "command-palette"]} />
+
+</FastTab>

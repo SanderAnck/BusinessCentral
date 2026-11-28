@@ -1,0 +1,40 @@
+---
+import Arrow from './Arrow.astro';
+---
+<svg viewBox="0 0 360 420" role="img" aria-labelledby="env-t env-d">
+  <title id="env-t">Environments binnen één tenant</title>
+  <desc id="env-d">Een tenant bevat een productie-environment en sandboxes. Je kan productie kopiëren naar een sandbox. Vanuit VS Code publiceer je naar een sandbox. Naar productie gaat een extensie via Extension Management, het admin center of een pipeline.</desc>
+  <Arrow id="env-arr" />
+  <rect x="8" y="8" width="344" height="300" rx="8" class="dia-box" />
+  <text x="20" y="30" class="dia-text--bold">Tenant (Microsoft Entra-tenant van de klant)</text>
+  <text x="20" y="47" class="dia-text--muted">beheer: Business Central admin center</text>
+
+  <rect x="24" y="62" width="312" height="70" rx="6" class="dia-box--4" />
+  <text x="40" y="86" class="dia-text--bold">PRODUCTION</text>
+  <text x="40" y="104" class="dia-text">echte boekingen, echte gebruikers</text>
+  <text x="40" y="121" class="dia-text--muted">geen publish vanuit VS Code</text>
+
+  <path d="M110 136v42" class="dia-line" marker-end="url(#env-arr)" />
+  <text x="118" y="162" class="dia-text--muted">kopie van productie</text>
+
+  <rect x="24" y="184" width="150" height="108" rx="6" class="dia-box--1" />
+  <text x="40" y="206" class="dia-text--bold">SANDBOX-TEST</text>
+  <text x="40" y="224" class="dia-text--muted">testen met kopie</text>
+  <text x="40" y="240" class="dia-text--muted">van echte data</text>
+  <rect x="186" y="184" width="150" height="108" rx="6" class="dia-box--1" />
+  <text x="202" y="206" class="dia-text--bold">SANDBOX-DEV</text>
+  <text x="202" y="224" class="dia-text--muted">ontwikkelen,</text>
+  <text x="202" y="240" class="dia-text--muted">debuggen, demo</text>
+
+  <!-- VS Code -->
+  <rect x="186" y="348" width="150" height="56" rx="6" class="dia-box--2" />
+  <text x="261" y="372" text-anchor="middle" class="dia-text--bold">VS Code</text>
+  <text x="261" y="390" text-anchor="middle" class="dia-text--muted">F5 = publish + debug</text>
+  <path d="M261 344v-48" class="dia-line" marker-end="url(#env-arr)" />
+
+  <rect x="24" y="348" width="150" height="56" rx="6" class="dia-box--3" />
+  <text x="99" y="368" text-anchor="middle" class="dia-text">Pipeline / upload</text>
+  <text x="99" y="386" text-anchor="middle" class="dia-text--muted">Extension Management,</text>
+  <text x="99" y="400" text-anchor="middle" class="dia-text--muted">admin center, AL-Go</text>
+  <path d="M99 344V318H16V97h4" class="dia-line dia-line--dash" marker-end="url(#env-arr)" />
+</svg>

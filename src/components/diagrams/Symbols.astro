@@ -1,0 +1,34 @@
+---
+import Arrow from './Arrow.astro';
+---
+<svg viewBox="0 0 360 330" role="img" aria-labelledby="sym-t sym-d">
+  <title id="sym-t">Symbols downloaden</title>
+  <desc id="sym-d">AL: Download Symbols haalt de .app-pakketten van Microsoft uit de sandbox naar de map .alpackages. De compiler en IntelliSense gebruiken die om te weten welke tabellen, velden en procedures bestaan.</desc>
+  <Arrow id="sym-arr" />
+  <rect x="200" y="14" width="150" height="70" rx="6" class="dia-box--1" />
+  <text x="275" y="40" text-anchor="middle" class="dia-text--bold">Sandbox</text>
+  <text x="275" y="58" text-anchor="middle" class="dia-text--muted">geïnstalleerde apps</text>
+  <text x="275" y="73" text-anchor="middle" class="dia-text--muted">+ hun versies</text>
+  <rect x="10" y="14" width="150" height="70" rx="6" class="dia-box--2" />
+  <text x="85" y="40" text-anchor="middle" class="dia-text--bold">VS Code</text>
+  <text x="85" y="58" text-anchor="middle" class="dia-text--muted">AL: Download</text>
+  <text x="85" y="73" text-anchor="middle" class="dia-text--muted">Symbols</text>
+  <path d="M164 40h32" class="dia-line" marker-end="url(#sym-arr)" />
+  <path d="M196 62h-32" class="dia-line dia-line--dash" marker-end="url(#sym-arr)" />
+  <text x="180" y="100" text-anchor="middle" class="dia-text--muted">vraag → pakketten</text>
+
+  <rect x="10" y="118" width="340" height="128" rx="6" class="dia-box" />
+  <text x="24" y="140" class="dia-text--bold">.alpackages/ (map in je project)</text>
+  <text x="34" y="164" class="dia-text">Microsoft_System_27.0.x.app</text>
+  <text x="34" y="184" class="dia-text">Microsoft_System Application_27.0.x.app</text>
+  <text x="34" y="204" class="dia-text">Microsoft_Business Foundation_27.0.x.app</text>
+  <text x="34" y="224" class="dia-text">Microsoft_Base Application_27.0.x.app</text>
+  <text x="34" y="240" class="dia-text--muted">(+ Microsoft_Application_27.0.x.app)</text>
+
+  <path d="M95 250v26" class="dia-line" marker-end="url(#sym-arr)" />
+  <path d="M265 250v26" class="dia-line" marker-end="url(#sym-arr)" />
+  <rect x="10" y="280" width="170" height="42" rx="4" class="dia-box--3" />
+  <text x="95" y="306" text-anchor="middle" class="dia-text">Compiler</text>
+  <rect x="190" y="280" width="160" height="42" rx="4" class="dia-box--3" />
+  <text x="270" y="306" text-anchor="middle" class="dia-text">IntelliSense</text>
+</svg>

@@ -1,0 +1,193 @@
+---
+id: "1.4"
+module: 1
+titel: Overzicht van de objecttypes
+duur: 6
+niveau: basis
+leerdoelen:
+  - de belangrijkste AL-objecttypes benoemen en koppelen aan wat je functioneel kent
+  - het verschil tussen een object en zijn extension-variant uitleggen
+  - de koppeling zien tussen pagina-code en wat de gebruiker op het scherm ziet
+tags: [objecttypes, table, page, codeunit]
+bronnen:
+  - titel: "AL development environment reference overview"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-reference-overview"
+  - titel: "Extension objects overview"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-extension-object-overview"
+  - titel: "Pages overview"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-pages-overview"
+quiz:
+  - vraag: "De klantenkaart is technisch …"
+    opties:
+      - "table 21 Customer Card"
+      - "page 21 \"Customer Card\" met `PageType = Card` op de tabel Customer (18)"
+      - "report 21 Customer"
+    juist: 1
+    uitleg: "Pagina's en tabellen hebben elk hun eigen nummering. Page 21 is de kaart, table 18 de data."
+  - vraag: "Welk objecttype bevat alleen logica, zonder scherm of eigen data?"
+    opties:
+      - "Codeunit"
+      - "Query"
+      - "Enum"
+    juist: 0
+    uitleg: "Een codeunit is een verzameling procedures. Codeunit 80 \"Sales-Post\" bevat bijvoorbeeld de boekingslogica van verkoopdocumenten."
+  - vraag: "Je wil een waarde toevoegen aan een bestaande keuzelijst van Microsoft. Wat gebruik je?"
+    opties:
+      - "Een `tableextension`"
+      - "Een `enumextension`, als de enum `Extensible = true` is"
+      - "Dat kan nooit"
+    juist: 1
+    uitleg: "Enums die Microsoft uitbreidbaar gemaakt heeft, breid je uit met een `enumextension`. Het oude Option-type kan je niet uitbreiden."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Als consultant denk je in **entiteiten**: de klant, het artikel, de verkooporder. Rond elke entiteit hangt een familie van schermen en processen: een kaart, een lijst, posten, rapporten, een boekingsroutine. Technisch is elk van die dingen een **object** met een **type**, een **ID** en een **naam**.
+
+Je kent de Klantenkaart. Technisch is dat een **Page** van het type **Card** (page 21 "Customer Card") op de **Table** Customer (18).
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### De objecttypes die je het meest ziet
+
+| Objecttype | Functioneel herken je … | Voorbeeld |
+|---|---|---|
+| `table` | de data en velden | table 18 Customer, table 36 "Sales Header" |
+| `page` | kaarten, lijsten, documenten | page 21 "Customer Card", page 22 "Customer List" |
+| `codeunit` | processen en routines | codeunit 80 "Sales-Post" |
+| `report` | afdrukken en batchverwerkingen | verkoopfactuur, "Adjust Cost - Item Entries" |
+| `query` | een dataset over meerdere tabellen | data voor Power BI of een API |
+| `xmlport` | import/export van XML of tekstbestanden | een prijslijst inlezen |
+| `enum` | keuzelijsten | het documenttype (Quote, Order, Invoice, …) |
+| `interface` | (geen functionele tegenhanger) | een contract dat verschillende codeunits implementeren |
+
+Daarnaast zijn er objecten voor rechten (`permissionset`), rollen (`profile`) en pagina-aanpassingen per rol (`pagecustomization`). Die komen later.
+
+### De extension-varianten
+
+Objecten van Microsoft wijzig je niet; je breidt ze uit:
+
+- `tableextension`: velden en keys toevoegen aan een bestaande tabel;
+- `pageextension`: velden, acties en code toevoegen aan een bestaande pagina;
+- `reportextension`: kolommen en layouts toevoegen aan een bestaand rapport;
+- `enumextension`: waarden toevoegen aan een bestaande enum;
+- `permissionsetextension`: rechten toevoegen aan een bestaande permission set.
+
+Codeunits en queries hebben geen extension-variant: hun gedrag beïnvloed je via events.
+
+### ID en naam
+
+Elk object heeft een uniek **ID** per objecttype en een **naam**. Tabel 21 en pagina 21 zijn dus verschillende objecten: table 21 is "Cust. Ledger Entry", page 21 is "Customer Card". Daarom zeg je altijd het type erbij.
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="De objectfamilie rond Customer: tabel, pagina's, posten en jouw extensie">
+  <ObjectFamily />
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Links de Customer Card zoals de gebruiker ze ziet, rechts (op een smal scherm: eronder) een **vereenvoudigd** uittreksel van de AL-code van page 21. De nummers horen bij elkaar.
+
+<div class="pair">
+<BcCardMock />
+
+<AnnotatedCode notes={[
+  "De paginadefinitie: type `page`, ID `21`, naam `\"Customer Card\"`. `PageType = Card` maakt er een kaart van; `SourceTable = Customer` zegt welke tabel ze toont.",
+  "Een `group` in `area(Content)` wordt op een kaart een **FastTab**. De `Caption` is de titel die je ziet.",
+  "Een `field` toont een veld van de tabel. `Rec` is het record dat op de pagina getoond wordt.",
+  "Nog een veld. De volgorde in de code is de volgorde op het scherm.",
+  "`\"Balance (LCY)\"` is een **FlowField**: het wordt berekend uit de klantposten. Daarom is het een link naar die posten (module 4.5).",
+  "Een tweede `group` wordt een tweede FastTab. Ingeklapt toont BC een samenvatting van de belangrijkste velden.",
+]}>
+
+```al title="CustomerCard.Page.al (vereenvoudigd)" mark=1,10,13,14,15,17
+page 21 "Customer Card"
+{
+    PageType = Card;
+    SourceTable = Customer;
+
+    layout
+    {
+        area(Content)
+        {
+            group(General)
+            {
+                Caption = 'General';
+                field("No."; Rec."No.") { }
+                field(Name; Rec.Name) { }
+                field("Balance (LCY)"; Rec."Balance (LCY)") { }
+            }
+            group(AddressDetails)
+            {
+                Caption = 'Address & Contact';
+                field(Address; Rec.Address) { }
+            }
+        }
+    }
+}
+```
+
+</AnnotatedCode>
+</div>
+
+De echte page 21 is veel langer, met tooltips, acties en FactBoxes. Met **Go to Definition** in VS Code (module 2.8) kan je ze helemaal lezen.
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Over welk scherm gaat dit, en wat voegt het toe?">
+
+```al
+pageextension 50110 "ALA Item Card" extends "Item Card"
+{
+    layout
+    {
+        addlast(Item)
+        {
+            field("ALA Shelf Life (Days)"; Rec."ALA Shelf Life (Days)")
+            {
+                ApplicationArea = All;
+            }
+        }
+    }
+}
+```
+
+<Answer>
+
+Het is een **pageextension** op de **artikelkaart** (page "Item Card"). Ze voegt het veld "ALA Shelf Life (Days)" (houdbaarheid in dagen) toe **onderaan** (`addlast`) de FastTab met de naam `Item`, de eerste FastTab van de artikelkaart. Het veld zelf bestaat niet in de standaard: er moet dus ook een **tableextension** op Item zijn die het veld aanmaakt.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Page Inspection:** in BC open je met **Ctrl+Alt+F1** (of via het vraagteken, Help & Support) de paginainspectie. Je ziet het pagina-ID, de brontabel en alle velden. Zo kan je in een spec precies zeggen "page 21, FastTab General".
+- **Specs schrijven:** zeg altijd welk objecttype je bedoelt: "een veld op table 18 en tonen op page 21 en 22". Dat bespaart de developer zoekwerk en jou misverstanden.
+- **Inschatten:** een veld op een tabel tonen op een kaart is een `tableextension` plus een `pageextension`: klein werk. Gedrag in de boekingsroutine wijzigen is een event subscriber in een codeunit: groter, meer testwerk.
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- Elk BC-scherm, -proces en -rapport is een **object** met een type, een ID en een naam.
+- De kern: `table` (data), `page` (scherm), `codeunit` (logica), `report`, `query`, `xmlport`, `enum`, `interface`.
+- Objecten van Microsoft breid je uit met de **extension-varianten**, zoals `tableextension` en `pageextension`.
+
+<Termen ids={["table", "page-card", "page-list", "codeunit", "report", "enum", "posten", "boekingsgroep"]} />
+
+</FastTab>

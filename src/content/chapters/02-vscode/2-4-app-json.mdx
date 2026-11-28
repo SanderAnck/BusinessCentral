@@ -1,0 +1,213 @@
+---
+id: "2.4"
+module: 2
+titel: "app.json uitgelegd"
+duur: 6
+niveau: basis
+leerdoelen:
+  - elke belangrijke property van app.json uitleggen
+  - de juiste runtime- en application-versie kiezen voor een BC-versie
+  - herkennen welke wijzigingen in app.json gevaarlijk zijn na een go-live
+tags: [app.json, versies, runtime, idRanges]
+bronnen:
+  - titel: "JSON files for AL extension projects (app.json)"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-json-files"
+  - titel: "Choose an AL runtime version"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-choosing-runtime"
+  - titel: "Understand app identity for AL apps"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-app-identity"
+quiz:
+  - vraag: "Welke property mag je na een go-live nooit meer wijzigen?"
+    opties:
+      - "`version`"
+      - "`id`"
+      - "`description`"
+    juist: 1
+    uitleg: "De `id` is de identiteit van de app. Een nieuwe id betekent voor BC een andere app, met een eigen (lege) data."
+  - vraag: "Je publiceert een bugfix voor versie 1.2.0.0. Wat doe je met `version`?"
+    opties:
+      - "Niets"
+      - "Verhogen, bijvoorbeeld naar 1.2.1.0, zodat BC de nieuwe versie als upgrade herkent"
+      - "Verlagen naar 1.1.0.0"
+    juist: 1
+    uitleg: "Een hogere versie laat BC weten dat het om een upgrade gaat. Met dezelfde versie kan je een geïnstalleerde app niet vervangen in productie."
+  - vraag: "Wat bepaalt `runtime`?"
+    opties:
+      - "Welke AL-taalfuncties je mag gebruiken; elke BC-release heeft zijn eigen runtime-versie"
+      - "Hoe lang de app mag draaien"
+      - "Welke gebruikers de app zien"
+    juist: 0
+    uitleg: "Een hogere runtime geeft nieuwere taalfuncties, maar werkt alleen op BC-versies die die runtime ondersteunen."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Elke app in **Extension Management** toont een naam, een publisher en een versie. Klik je erop, dan zie je een beschrijving, links naar privacyverklaring en hulp, en soms een logo. Al die gegevens komen uit één bestand: **app.json**. Het is de identiteitskaart van de extensie, en daarnaast de plek waar de developer vastlegt voor welke BC-versie de app gemaakt is en welke object-ID's ze mag gebruiken.
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### Identiteit
+
+- **`id`**: een GUID die de app uniek maakt. AL: Go! genereert er een. **Nooit meer wijzigen** zodra de app ergens geïnstalleerd is.
+- **`name`** en **`publisher`**: wat de gebruiker ziet in Extension Management.
+- **`version`**: vier getallen, `major.minor.build.revision`, bijvoorbeeld `1.2.0.0`. Elke release naar een klant krijgt een hogere versie.
+
+### Beschrijving en links
+
+`brief`, `description`, `privacyStatement`, `EULA`, `help`, `url`, `logo` en `screenshots` vullen het detailscherm van de app. Voor een PTE zijn ze optioneel; voor AppSource zijn de meeste verplicht.
+
+### Versies van BC en AL
+
+- **`platform`** en **`application`**: de minimale versie van het BC-platform en van de Microsoft Application (hoofdstuk 1.3). Een app met `application` `27.0.0.0` installeer je vanaf BC 27.
+- **`runtime`**: de versie van de AL-taal. Elke BC-release heeft een eigen runtime:
+
+| BC-versie | Release | runtime |
+|---|---|---|
+| BC 25 | 2024 release wave 2 | 14.0 |
+| BC 26 | 2025 release wave 1 | 15.0 |
+| BC 27 | 2025 release wave 2 | 16.0 |
+
+Bij elke volgende major release komt er een runtime bij. De volledige, actuele tabel staat op Microsoft Learn (zie Bronnen). Kies de runtime die past bij de **oudste** BC-versie waarop je app moet draaien.
+
+### Object-ID's
+
+**`idRanges`** zegt welke ID's je extensie mag gebruiken, bijvoorbeeld `50100` tot `50199`. De compiler weigert objecten buiten die range. Spreek per extensie een eigen range af, zodat twee PTE's bij dezelfde klant nooit hetzelfde ID gebruiken.
+
+### Overige belangrijke properties
+
+- **`dependencies`**: andere apps waarvan je afhangt (hoofdstuk 1.3).
+- **`resourceExposurePolicy`**: mag iemand anders je code debuggen of downloaden? Voor maatwerk zet je dat meestal open, voor een commercieel product dicht.
+- **`features`**: opt-in voor compilerfuncties, zoals `TranslationFile` om vertaalbestanden te genereren (module 5.7).
+- **`target`**: `Cloud` voor SaaS-compatibele code. On-prem-specifieke mogelijkheden vragen een andere waarde.
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="app.json in vier blokken: identiteit, presentatie, compatibiliteit en regels">
+<svg viewBox="0 0 360 240" role="img" aria-labelledby="aj-t aj-d">
+  <title id="aj-t">De vier blokken van app.json</title>
+  <desc id="aj-d">Identiteit: id, name, publisher, version. Presentatie: brief, description, logo, links. Compatibiliteit: platform, application, runtime, dependencies. Regels: idRanges, resourceExposurePolicy, features, target.</desc>
+  <rect x="8" y="8" width="168" height="108" rx="6" class="dia-box--4" />
+  <text x="20" y="30" class="dia-text--bold">Identiteit</text>
+  <text x="20" y="52" class="dia-text">id (nooit wijzigen)</text>
+  <text x="20" y="72" class="dia-text">name · publisher</text>
+  <text x="20" y="92" class="dia-text">version</text>
+  <rect x="184" y="8" width="168" height="108" rx="6" class="dia-box--2" />
+  <text x="196" y="30" class="dia-text--bold">Presentatie</text>
+  <text x="196" y="52" class="dia-text">brief · description</text>
+  <text x="196" y="72" class="dia-text">logo · screenshots</text>
+  <text x="196" y="92" class="dia-text">help · url · EULA</text>
+  <rect x="8" y="124" width="168" height="108" rx="6" class="dia-box--1" />
+  <text x="20" y="146" class="dia-text--bold">Compatibiliteit</text>
+  <text x="20" y="168" class="dia-text">platform · application</text>
+  <text x="20" y="188" class="dia-text">runtime</text>
+  <text x="20" y="208" class="dia-text">dependencies</text>
+  <rect x="184" y="124" width="168" height="108" rx="6" class="dia-box--3" />
+  <text x="196" y="146" class="dia-text--bold">Regels</text>
+  <text x="196" y="168" class="dia-text">idRanges</text>
+  <text x="196" y="188" class="dia-text">resourceExposurePolicy</text>
+  <text x="196" y="208" class="dia-text">features · target</text>
+</svg>
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+De app.json van onze eindproject-extensie "Klantloyaliteit" (module 12), voor BC 27:
+
+<AnnotatedCode notes={[
+  "De unieke GUID van deze app. Een nieuwe GUID maak je in VS Code met AL: Go! of met een GUID-generator; deze is voor ons voorbeeld.",
+  "Naam en publisher, zoals de gebruiker ze ziet in Extension Management.",
+  "Eerste versie. Bij elke nieuwe release naar de klant verhoog je minstens het laatste relevante getal.",
+  "Minimaal BC 27 nodig: platform en Microsoft Application.",
+  "Onze vaste range voor de voorbeelden: 50100 tot en met 50199.",
+  "Debuggen en broncode downloaden toegestaan, en de broncode zit in het symbolbestand. Typisch voor een PTE die de partner zelf onderhoudt.",
+  "Runtime 16.0 hoort bij BC 27.",
+  "Laat de compiler een XLIFF-vertaalbestand genereren (module 5.7).",
+]}>
+
+```json title="app.json" mark=2,3,5,15,17,18,23,24
+{
+  "id": "3f0b8a2c-7d41-4e6a-9c35-2b1e8f4d6a70",
+  "name": "ALA Customer Loyalty",
+  "publisher": "AL Academy",
+  "version": "1.0.0.0",
+  "brief": "Loyaltypunten voor klanten",
+  "description": "Berekent loyaltypunten bij het boeken van verkoopfacturen.",
+  "privacyStatement": "",
+  "EULA": "",
+  "help": "",
+  "url": "",
+  "logo": "",
+  "dependencies": [],
+  "screenshots": [],
+  "platform": "27.0.0.0",
+  "application": "27.0.0.0",
+  "idRanges": [{ "from": 50100, "to": 50199 }],
+  "resourceExposurePolicy": {
+    "allowDebugging": true,
+    "allowDownloadingSource": true,
+    "includeSourceInSymbolFile": true
+  },
+  "runtime": "16.0",
+  "features": ["TranslationFile"],
+  "target": "Cloud"
+}
+```
+
+</AnnotatedCode>
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Een developer stuurt deze wijziging voor een app die al een jaar bij de klant draait. Welke regel is gevaarlijk?">
+
+```diff
+ {
+-  "id": "3f0b8a2c-7d41-4e6a-9c35-2b1e8f4d6a70",
++  "id": "b2d4e6f8-1a3c-4e5f-8a7b-9c0d1e2f3a4b",
+-  "version": "1.4.0.0",
++  "version": "1.5.0.0",
+   "name": "ALA Customer Loyalty"
+}
+```
+
+<Answer>
+
+De gewijzigde **`id`**. Voor BC is dat een volledig nieuwe app. De oude app blijft bestaan met haar data (bijvoorbeeld de loyaltypunten van alle klanten), en de "nieuwe" begint leeg. In het slechtste geval verwijdert iemand de oude app en is de data weg. De versieverhoging naar 1.5.0.0 is daarentegen precies wat je wil. Zo'n wijziging hoort in een code review tegengehouden te worden.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Impactanalyse bij upgrades:** vergelijk `application` en `runtime` met de BC-versie waarnaar de klant gaat. Een app op een veel oudere runtime werkt meestal nog, maar mist moderne functies en is vaak niet meer onderhouden.
+- **Release notes:** vraag bij elke levering de nieuwe `version`. Zo weet je in Extension Management meteen of de juiste versie geïnstalleerd is.
+- **ID-ranges:** houd per klant een overzicht bij van welke PTE welke range gebruikt. Overlappende ranges geven problemen zodra beide extensies samen geïnstalleerd worden.
+
+<TryIt id="2-4-app-json" titel="app.json aanpassen">
+Open de app.json van je AL: Go!-project. Pas name, publisher en idRanges aan naar "ALA Customer Loyalty", "AL Academy" en 50100–50199. Controleer welke runtime en application gekozen werden.
+</TryIt>
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- **app.json** bevat identiteit (`id`, `name`, `publisher`, `version`), presentatie, compatibiliteit en regels.
+- **`platform`**, **`application`** en **`runtime`** bepalen op welke BC-versies je app draait.
+- Wijzig de **`id`** nooit na een go-live; verhoog de **`version`** bij elke release.
+
+<Termen ids={["app-json", "id-range", "runtime", "dependency"]} />
+
+</FastTab>

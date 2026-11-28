@@ -1,0 +1,36 @@
+---
+// Nagebouwde Card page in BC-stijl. De genummerde labels komen overeen
+// met de markers in het codevoorbeeld ernaast.
+---
+<div class="bcm" aria-label="Nagebouwde Customer Card met genummerde onderdelen 1 tot 5">
+  <div class="bcm__top"><span class="bcm__n">1</span><span class="bcm__cap">CUSTOMER CARD</span></div>
+  <div class="bcm__title">10000 · Adatum Corporation</div>
+  <div class="bcm__actions"><span>Process</span><span>Request Approval</span><span>Customer</span><span>…</span></div>
+  <div class="bcm__tab">
+    <div class="bcm__tabhead"><span class="bcm__n">2</span>⌄ General <span class="bcm__more">Show more</span></div>
+    <div class="bcm__field"><span class="bcm__lbl"><span class="bcm__n">3</span>No.</span><span class="bcm__val">10000</span></div>
+    <div class="bcm__field"><span class="bcm__lbl"><span class="bcm__n">4</span>Name</span><span class="bcm__val">Adatum Corporation</span></div>
+    <div class="bcm__field"><span class="bcm__lbl"><span class="bcm__n">5</span>Balance (LCY)</span><span class="bcm__val bcm__link">1.499,03</span></div>
+  </div>
+  <div class="bcm__tab bcm__tab--closed">
+    <div class="bcm__tabhead"><span class="bcm__n">6</span>› Address &amp; Contact <span class="bcm__sum">Station Road 21, London</span></div>
+  </div>
+</div>
+<style>
+  .bcm { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 10px; margin: 0 0 1rem; font-size: 0.8125rem; }
+  .bcm__top { display: flex; align-items: center; gap: 6px; }
+  .bcm__cap { font-size: 0.6875rem; letter-spacing: 0.05em; color: var(--text-muted); }
+  .bcm__title { font-size: 1.15rem; font-weight: 600; margin: 2px 0 8px; }
+  .bcm__actions { display: flex; gap: 14px; padding: 6px 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 8px; overflow: hidden; white-space: nowrap; color: var(--text); }
+  .bcm__actions span:first-child { color: var(--accent); font-weight: 600; }
+  .bcm__tab { background: var(--surface); box-shadow: var(--shadow-4); border-radius: 2px; padding: 8px 10px; margin-bottom: 6px; }
+  .bcm__tabhead { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .bcm__more { margin-left: auto; font-weight: 400; color: var(--accent); font-size: 0.75rem; }
+  .bcm__sum { margin-left: auto; font-weight: 400; color: var(--text-muted); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .bcm__field { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px dotted var(--border); }
+  .bcm__field:last-child { border-bottom: 0; }
+  .bcm__lbl { display: flex; align-items: center; gap: 6px; color: var(--text-muted); }
+  .bcm__val { text-align: right; }
+  .bcm__link { color: var(--accent); text-decoration: underline; }
+  .bcm__n { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); font-size: 10px; font-weight: 700; }
+</style>

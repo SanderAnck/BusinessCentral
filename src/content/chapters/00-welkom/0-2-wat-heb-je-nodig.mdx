@@ -1,0 +1,192 @@
+---
+id: "0.2"
+module: 0
+titel: Wat heb je nodig?
+duur: 5
+niveau: basis
+leerdoelen:
+  - opsommen welke tools je nodig hebt om AL te schrijven en te testen
+  - kiezen tussen een online sandbox en een lokale container
+  - je laptop klaarzetten met VS Code, de AL-extensie en Git
+tags: [setup, VS Code, sandbox, GitHub]
+bronnen:
+  - titel: "Get started with AL"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-get-started"
+  - titel: "Sandbox environments for Business Central development"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-sandbox-overview"
+  - titel: "Visual Studio Code: user interface"
+    url: "https://code.visualstudio.com/docs/editing/getting-started/userinterface"
+quiz:
+  - vraag: "Welke VS Code-extensie heb je minimaal nodig om AL te schrijven?"
+    opties:
+      - "C# Dev Kit"
+      - "AL Language van Microsoft (`ms-dynamics-smb.al`)"
+      - "PowerShell"
+    juist: 1
+    uitleg: "De AL Language-extensie bevat de compiler, IntelliSense, de debugger en commando's zoals `AL: Go!`."
+  - vraag: "Waarom ontwikkel je in een sandbox en niet in productie?"
+    opties:
+      - "Omdat je vanuit VS Code niet naar een productie-environment kan publiceren"
+      - "Omdat een sandbox sneller is"
+      - "Omdat productie geen AL ondersteunt"
+    juist: 0
+    uitleg: "Publiceren en debuggen vanuit VS Code kan alleen naar een sandbox. Productie krijgt een extensie via upload of pipeline, na testen."
+  - vraag: "Waarvoor gebruik je een GitHub-account in deze opleiding?"
+    opties:
+      - "Om in te loggen in Business Central"
+      - "Voor versiebeheer van je code, en later CI/CD met AL-Go en GitHub Copilot"
+      - "Om symbols te downloaden"
+    juist: 1
+    uitleg: "Git en GitHub bewaren de geschiedenis van je code. In module 9 bouw je er een pipeline mee, in module 10 gebruik je Copilot."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Wanneer je een nieuwe klant opstart, regel je eerst de basis: een licentie, een testomgeving, gebruikers en rechten. Pas daarna begin je met setup en processen. Voor development is dat net hetzelfde. Voor je één regel AL schrijft, heb je een werkplaats nodig: een editor, een testomgeving en een plek om je code te bewaren.
+
+Het goede nieuws: alles wat je nodig hebt, is gratis of zit al in een BC-omgeving waar je toegang toe hebt.
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### 1. Visual Studio Code
+
+VS Code is de gratis editor van Microsoft en de officiële ontwikkelomgeving voor AL. Hij draait op Windows, macOS en Linux. Het oude C/SIDE van NAV bestaat niet meer: alle AL-ontwikkeling gebeurt in VS Code.
+
+### 2. De AL Language-extensie
+
+VS Code zelf kent geen AL. De extensie **AL Language** van Microsoft (ID: `ms-dynamics-smb.al`) voegt de compiler, kleuren, IntelliSense, de debugger en commando's zoals `AL: Go!` toe. Je installeert ze in module 2.2.
+
+### 3. Een Business Central-sandbox
+
+Je code moet ergens draaien. Je hebt twee opties:
+
+| Optie | Voor wie | Opmerking |
+|---|---|---|
+| **Online sandbox** (SaaS) | De meeste consultants | Maak je aan in het BC admin center van een tenant waar je beheerder bent, bijvoorbeeld de demotenant van je partner. |
+| **Lokale container** (Docker) | Wie offline wil of on-prem test | Vraagt Windows, Docker en het PowerShell-module BcContainerHelper. Meer werk om op te zetten. |
+
+Voor deze opleiding volstaat een online sandbox. Heb je geen eigen tenant, vraag dan aan je werkgever of partner een sandbox waarop je mag publiceren.
+
+<Callout type="check">
+De voorwaarden voor trial- en sandboxomgevingen veranderen soms. Controleer de actuele regels in de Microsoft Learn-pagina over sandbox environments (zie Bronnen).
+</Callout>
+
+### 4. Git en een GitHub-account
+
+Git bewaart elke versie van je code. GitHub is de online plek waar die geschiedenis staat en waar je later pipelines draait (AL-Go, module 9) en GitHub Copilot gebruikt (module 10). Een gratis account volstaat.
+
+### 5. Optioneel, voor module 8
+
+Om API's te testen gebruik je **Postman** of de VS Code-extensie **REST Client**. Je hoeft die nu nog niet te installeren.
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="Je werkplaats: laptop met tools, sandbox in de cloud, code op GitHub">
+<svg viewBox="0 0 360 250" role="img" aria-labelledby="ws-t ws-d">
+  <title id="ws-t">Je werkplaats</title>
+  <desc id="ws-d">Op je laptop staan VS Code, de AL-extensie en Git. Vanuit VS Code publiceer je naar een sandbox in de cloud, en je code bewaar je op GitHub.</desc>
+  <defs><marker id="ws-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="dia-arrow" /></marker></defs>
+  <rect x="10" y="14" width="160" height="190" rx="6" class="dia-box--2" />
+  <text x="90" y="36" text-anchor="middle" class="dia-text--bold">Je laptop</text>
+  <rect x="24" y="48" width="132" height="34" rx="4" class="dia-box" />
+  <text x="90" y="70" text-anchor="middle" class="dia-text">VS Code</text>
+  <rect x="24" y="90" width="132" height="34" rx="4" class="dia-box" />
+  <text x="90" y="112" text-anchor="middle" class="dia-text">AL Language-extensie</text>
+  <rect x="24" y="132" width="132" height="34" rx="4" class="dia-box" />
+  <text x="90" y="154" text-anchor="middle" class="dia-text">Git</text>
+  <text x="90" y="190" text-anchor="middle" class="dia-text--muted">later: Postman / REST Client</text>
+  <rect x="210" y="14" width="140" height="80" rx="6" class="dia-box--1" />
+  <text x="280" y="44" text-anchor="middle" class="dia-text--bold">BC-sandbox</text>
+  <text x="280" y="64" text-anchor="middle" class="dia-text--muted">online, in een tenant</text>
+  <text x="280" y="80" text-anchor="middle" class="dia-text--muted">waar je mag publiceren</text>
+  <rect x="210" y="130" width="140" height="74" rx="6" class="dia-box--3" />
+  <text x="280" y="160" text-anchor="middle" class="dia-text--bold">GitHub</text>
+  <text x="280" y="180" text-anchor="middle" class="dia-text--muted">je code + geschiedenis</text>
+  <path d="M174 64h32" class="dia-line" marker-end="url(#ws-arr)" />
+  <text x="190" y="56" text-anchor="middle" class="dia-text--muted">F5</text>
+  <path d="M174 150h32" class="dia-line" marker-end="url(#ws-arr)" marker-start="url(#ws-arr)" />
+  <text x="190" y="142" text-anchor="middle" class="dia-text--muted">push</text>
+  <text x="180" y="236" text-anchor="middle" class="dia-text--muted">Alles gratis, behalve de BC-licentie van de tenant</text>
+</svg>
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Op Windows installeer je alles in een paar regels met `winget`, de pakketbeheerder die in Windows 10 en 11 zit. Open **Terminal** of PowerShell en voer uit:
+
+<AnnotatedCode notes={[
+  "Installeert Visual Studio Code. `--id` is de unieke naam van het pakket in winget.",
+  "Installeert Git voor Windows. Daarmee kan VS Code versiebeheer doen.",
+  "Na de installatie van VS Code is het commando `code` beschikbaar. Met `--install-extension` installeer je een VS Code-extensie op basis van haar ID: hier de AL Language-extensie van Microsoft.",
+  "Controle: toont de lijst met geïnstalleerde extensies. Je zou `ms-dynamics-smb.al` moeten zien.",
+]}>
+
+```powershell title="Installatie (PowerShell)" mark=2,5,8,11
+# 1. VS Code
+winget install --id Microsoft.VisualStudioCode -e
+
+# 2. Git
+winget install --id Git.Git -e
+
+# 3. De AL Language-extensie (open daarna een nieuw venster)
+code --install-extension ms-dynamics-smb.al
+
+# 4. Controleer
+code --list-extensions
+```
+
+</AnnotatedCode>
+
+Op macOS download je VS Code en Git via hun websites; het `code`-commando werkt daar ook, na **Shell Command: Install 'code' command in PATH** in de Command Palette.
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Een collega stuurt je dit script. Waarom zal regel 2 waarschijnlijk mislukken op een laptop waar VS Code nog niet geïnstalleerd is?">
+
+```powershell
+code --install-extension ms-dynamics-smb.al
+winget install --id Microsoft.VisualStudioCode -e
+```
+
+<Answer>
+
+De volgorde is fout. De eerste regel gebruikt het commando `code`, maar dat bestaat pas nadat VS Code geïnstalleerd is (regel 2). Bij de eerste regel krijg je dus een fout zoals "code is not recognized". Draai eerst de installatie, open een nieuw terminalvenster zodat het `code`-commando gekend is, en installeer daarna de extensie.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Bij een nieuw project:** vraag van bij de start een aparte development-sandbox. Ontwikkelen in de testsandbox van de key users zorgt voor verwarring wanneer je extensie halverwege een test opnieuw gepubliceerd wordt.
+- **Bij een offerte:** een developer die zegt "ik heb een container nodig" vraagt een lokale BC-installatie in Docker. Dat is geen extra licentiekost, maar wel opzettijd.
+- **Toegang regelen:** om te publiceren heeft je gebruiker in de sandbox de juiste rechten nodig. Onthoud dat; in module 2.5 zie je welke.
+
+<TryIt id="0-2-setup" titel="Je laptop klaarzetten">
+Installeer VS Code, Git en de AL Language-extensie met het script hierboven. Maak een gratis GitHub-account aan en vraag toegang tot een BC-sandbox waarop je mag publiceren.
+</TryIt>
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- Je werkt in **VS Code** met de **AL Language-extensie** (`ms-dynamics-smb.al`).
+- Je code draait in een **sandbox**: online in een tenant, of lokaal in een container.
+- **Git en GitHub** bewaren je code en komen later terug voor pipelines en Copilot.
+
+<Termen ids={["vscode", "al-language", "sandbox"]} />
+
+</FastTab>

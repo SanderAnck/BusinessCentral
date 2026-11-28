@@ -1,0 +1,14 @@
+---
+// Omhult een codeblok met `mark=3,7` in de meta-string.
+// notes[i] is de uitleg bij marker i+1.
+import { inlineMd } from '../data/inline-md';
+interface Props { notes: string[] }
+const { notes } = Astro.props;
+---
+<div class="annotated">
+  <slot />
+  <p class="small muted" style="margin:-6px 0 6px">Tik op een genummerde marker in de code voor uitleg.</p>
+  <ol class="annotated__notes">
+    {notes.map((n) => <li><span set:html={inlineMd(n)} /></li>)}
+  </ol>
+</div>

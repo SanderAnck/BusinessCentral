@@ -1,0 +1,194 @@
+---
+id: "2.2"
+module: 2
+titel: De AL Language-extensie installeren
+duur: 5
+niveau: basis
+leerdoelen:
+  - de AL Language-extensie installeren en controleren of ze werkt
+  - de belangrijkste AL-instellingen in VS Code herkennen
+  - een team dezelfde extensies laten gebruiken via extensions.json
+tags: [VS Code, AL Language, instellingen]
+bronnen:
+  - titel: "Get started with AL"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-get-started"
+  - titel: "AL Language extension configuration"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-al-extension-configuration"
+quiz:
+  - vraag: "Wie is de publisher van de officiële AL Language-extensie?"
+    opties:
+      - "Microsoft"
+      - "GitHub"
+      - "Een community-ontwikkelaar"
+    juist: 0
+    uitleg: "De officiële extensie is van Microsoft, met ID `ms-dynamics-smb.al`. Community-extensies zijn handig, maar optioneel."
+  - vraag: "Waarvoor dient `.vscode/extensions.json`?"
+    opties:
+      - "Het installeert extensies automatisch in BC"
+      - "Het raadt teamleden aan welke VS Code-extensies ze moeten installeren voor dit project"
+      - "Het bevat de symbols"
+    juist: 1
+    uitleg: "VS Code toont een melding met de aanbevolen extensies wanneer iemand het project opent."
+  - vraag: "Welke analyzer hoort bij een Per-Tenant Extension?"
+    opties:
+      - "`${AppSourceCop}`"
+      - "`${PerTenantExtensionCop}`"
+      - "Geen enkele"
+    juist: 1
+    uitleg: "PerTenantExtensionCop bevat regels voor PTE's. AppSourceCop is bedoeld voor apps die naar AppSource gaan."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Een nieuwe BC-tenant is pas bruikbaar voor België na de installatie van de juiste lokalisatie en apps. VS Code is net zo: uit de doos kent het geen AL. Pas na de installatie van de **AL Language-extensie** begrijpt VS Code wat een `table` of `pageextension` is, en krijg je kleuren, foutmeldingen en de commando's om te publiceren.
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### Installeren in drie stappen
+
+1. Open in VS Code de **Extensions**-weergave met <kbd>Ctrl+Shift+X</kbd>.
+2. Zoek op **AL Language** en kies de extensie van publisher **Microsoft** (ID `ms-dynamics-smb.al`).
+3. Klik op **Install**. Herlaad VS Code als daarom gevraagd wordt.
+
+Je kan ze ook installeren met het commando uit hoofdstuk 0.2: `code --install-extension ms-dynamics-smb.al`.
+
+### Wat zit erin?
+
+- de **AL-compiler**, die je `.al`-bestanden omzet naar een `.app`-pakket;
+- **syntax highlighting** en **IntelliSense** (suggesties tijdens het typen);
+- de **debugger** voor breakpoints en stap-voor-stap uitvoeren;
+- de **code-analyzers** (CodeCop, UICop, PerTenantExtensionCop, AppSourceCop);
+- alle commando's die met `AL:` beginnen, zoals `AL: Go!`, `AL: Download Symbols` en `AL: Publish`;
+- de **AL Explorer** om objecten en events te doorbladeren.
+
+### Release en pre-release
+
+De extensie wordt regelmatig bijgewerkt, in het ritme van de BC-releases. In de Extensions-weergave kan je kiezen tussen de gewone versie en een **pre-release** met functies voor de volgende BC-versie. Blijf voor deze opleiding op de gewone release. Een nieuwere AL-extensie kan bijna altijd ook oudere BC-versies bedienen, via de `runtime`-instelling in `app.json` (hoofdstuk 2.4).
+
+### Instellingen
+
+AL-instellingen beginnen met `al.`. Je vindt ze via **File > Preferences > Settings** (zoek op "AL") of rechtstreeks in een `settings.json`. De belangrijkste:
+
+| Instelling | Wat |
+|---|---|
+| `al.enableCodeAnalysis` | Analyzers aan of uit |
+| `al.codeAnalyzers` | Welke analyzers, bijvoorbeeld `${CodeCop}` en `${PerTenantExtensionCop}` |
+| `al.packageCachePath` | Waar de symbols bewaard worden (standaard `.alpackages`) |
+
+### Community-extensies (optioneel)
+
+Veel AL-developers gebruiken daarnaast extensies uit de community, zoals **CRS AL Language Extension** (bestandsnamen en snippets), **AL Object ID Ninja** (object-ID's beheren in een team) en **AL Test Runner** (tests draaien). Ze zijn handig, maar niet nodig voor deze opleiding. Controleer bij een klant of partner welke afgesproken zijn.
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="De AL Language-extensie voegt vijf dingen toe aan VS Code">
+<svg viewBox="0 0 360 250" role="img" aria-labelledby="alx-t alx-d">
+  <title id="alx-t">Wat de AL Language-extensie toevoegt</title>
+  <desc id="alx-d">VS Code in het midden, met daarrond de onderdelen van de AL-extensie: compiler, IntelliSense, debugger, analyzers en AL-commando's.</desc>
+  <rect x="120" y="96" width="120" height="58" rx="8" class="dia-box--2" />
+  <text x="180" y="122" text-anchor="middle" class="dia-text--bold">VS Code</text>
+  <text x="180" y="140" text-anchor="middle" class="dia-text--muted">+ ms-dynamics-smb.al</text>
+  <rect x="10" y="14" width="110" height="44" rx="4" class="dia-box--1" />
+  <text x="65" y="41" text-anchor="middle" class="dia-text">Compiler</text>
+  <rect x="240" y="14" width="110" height="44" rx="4" class="dia-box--1" />
+  <text x="295" y="41" text-anchor="middle" class="dia-text">IntelliSense</text>
+  <rect x="10" y="190" width="110" height="44" rx="4" class="dia-box--1" />
+  <text x="65" y="217" text-anchor="middle" class="dia-text">Debugger</text>
+  <rect x="240" y="190" width="110" height="44" rx="4" class="dia-box--1" />
+  <text x="295" y="217" text-anchor="middle" class="dia-text">Analyzers</text>
+  <rect x="125" y="196" width="110" height="44" rx="4" class="dia-box--3" />
+  <text x="180" y="223" text-anchor="middle" class="dia-text">AL:-commando's</text>
+  <path d="M100 60 140 94M260 60 220 94M100 188 140 156M260 188 220 156M180 158v34" class="dia-line" />
+</svg>
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Zet in elk AL-project een `.vscode/extensions.json`. Wie het project opent, krijgt dan een melding om de juiste extensies te installeren:
+
+<AnnotatedCode notes={[
+  "`recommendations` is een standaardfunctie van VS Code: een lijst met extensie-ID's die je aanraadt voor dit project.",
+  "De officiële AL Language-extensie van Microsoft. Die is altijd nodig.",
+]}>
+
+```json title=".vscode/extensions.json" mark=2,3
+{
+  "recommendations": [
+    "ms-dynamics-smb.al"
+  ]
+}
+```
+
+</AnnotatedCode>
+
+En de AL-instellingen voor een PTE in `.vscode/settings.json`:
+
+<AnnotatedCode notes={[
+  "Code-analyse aan: je ziet waarschuwingen terwijl je typt.",
+  "Voor een PTE gebruik je CodeCop (algemene AL-regels), UICop (pagina's) en PerTenantExtensionCop (regels specifiek voor PTE's).",
+  "De map waar de symbols komen. `./.alpackages` is de standaard; zet die map in `.gitignore`.",
+]}>
+
+```json title=".vscode/settings.json" mark=2,3,4
+{
+  "al.enableCodeAnalysis": true,
+  "al.codeAnalyzers": ["${CodeCop}", "${UICop}", "${PerTenantExtensionCop}"],
+  "al.packageCachePath": "./.alpackages"
+}
+```
+
+</AnnotatedCode>
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Dit project is maatwerk voor één klant. Wat klopt er niet in de instellingen?">
+
+```json
+{
+  "al.enableCodeAnalysis": true,
+  "al.codeAnalyzers": ["${CodeCop}", "${AppSourceCop}"]
+}
+```
+
+<Answer>
+
+**AppSourceCop** hoort bij apps die naar de marktplaats gaan. Die analyzer verwacht onder andere een geregistreerde affix en een `AppSourceCop.json`-bestand, en geeft voor een PTE veel irrelevante meldingen. Voor maatwerk voor één klant gebruik je `${PerTenantExtensionCop}`, meestal samen met `${CodeCop}` en `${UICop}`.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Kwaliteitsafspraken:** vraag bij een partner welke analyzers aanstaan. "Geen analyzers" betekent dat niemand automatisch op goede praktijken controleert.
+- **Onboarding:** een `extensions.json` en `settings.json` in de repository maken het opzetten van een nieuwe developer (of van jezelf) een kwestie van minuten.
+- **Versieproblemen:** "het compileert bij mij wel" komt soms door een andere versie van de AL-extensie. Vraag welke versie iedereen gebruikt.
+
+<TryIt id="2-2-install" titel="AL Language installeren">
+Installeer de AL Language-extensie via Ctrl+Shift+X. Open daarna de Command Palette en typ "AL:" om te zien welke commando's erbij gekomen zijn.
+</TryIt>
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- De **AL Language-extensie** (`ms-dynamics-smb.al`) brengt compiler, IntelliSense, debugger, analyzers en `AL:`-commando's.
+- Instellingen beginnen met `al.`; voor een PTE zet je CodeCop, UICop en PerTenantExtensionCop aan.
+- Met `.vscode/extensions.json` en `settings.json` werkt het hele team met dezelfde tools.
+
+<Termen ids={["al-language", "vscode"]} />
+
+</FastTab>

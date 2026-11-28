@@ -1,0 +1,158 @@
+---
+id: "0.1"
+module: 0
+titel: Hoe deze app werkt
+duur: 4
+niveau: basis
+leerdoelen:
+  - vlot navigeren tussen het Role Center, de modules en de hoofdstukken
+  - de vaste opbouw van elk hoofdstuk herkennen en gebruiken
+  - je voortgang bewaren, exporteren en de app offline gebruiken
+tags: [app, navigatie]
+bronnen:
+  - titel: "Business Central developer- en IT-pro-documentatie"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/"
+  - titel: "Get started with AL"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-get-started"
+quiz:
+  - vraag: "Waar vind je de opdrachten die je later aan de laptop wil uitvoeren?"
+    opties:
+      - "In de woordenlijst"
+      - "In Profiel, onder **Voor achter de pc**"
+      - "In de spiekbrief"
+    juist: 1
+    uitleg: "Elke **Probeer het zelf**-opdracht kan je op die lijst zetten. Je vindt ze terug in Profiel en via de cue op de startpagina."
+  - vraag: "Je wisselt van smartphone. Hoe neem je je voortgang mee?"
+    opties:
+      - "Dat gaat automatisch via je Microsoft-account"
+      - "Exporteer een JSON-bestand in Profiel en importeer het op het nieuwe toestel"
+      - "Dat kan niet"
+    juist: 1
+    uitleg: "De app heeft geen login en geen server. Alles staat lokaal; met export en import neem je het mee."
+  - vraag: "Welke prefix en ID-range gebruiken de voorbeelden in deze app?"
+    opties:
+      - "`ALA` en 50100–50199"
+      - "`ABC` en 1–49999"
+      - "Geen prefix, ID's kies je willekeurig"
+    juist: 0
+    uitleg: "Alle voorbeelden gebruiken het prefix `ALA` en object-ID's tussen 50100 en 50199. Waarom dat belangrijk is, zie je in module 2 en 9."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Je kent het **Role Center** in Business Central: bovenaan tegels met cijfers (cues), en één tik brengt je naar een lijst. Vanuit die lijst open je een kaart met FastTabs. Die structuur ken je zo goed dat je er niet meer over nadenkt.
+
+Deze app is daarom op precies dezelfde manier gebouwd. Je hoeft dus niets nieuws te leren om de weg te vinden. Zo kan je je volle aandacht geven aan wat er wél nieuw is: de code achter die schermen.
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### Drie niveaus, zoals in BC
+
+- **Home** is een Role Center. De cues tonen hoeveel hoofdstukken je voltooid hebt, in welke module je zit, je gemiddelde quizscore en je streak (het aantal dagen op rij dat je geleerd hebt). Met **Verder leren** spring je naar het hoofdstuk waar je gebleven was.
+- **Modules** is een List page: per module zie je het aantal hoofdstukken en de status. Modules die nog niet beschikbaar zijn, staan grijs met de fase waarin ze komen.
+- **Een hoofdstuk** is een Card page. Bovenaan staat de action bar met **Vorige**, **Volgende**, **Voltooid**, **Quiz** en **Bewaar** (bladwijzer). De inhoud zit in FastTabs die je kan in- en uitklappen.
+
+### De vaste opbouw van een hoofdstuk
+
+Elk hoofdstuk duurt ongeveer vijf minuten en volgt altijd dezelfde volgorde: leerdoel, brug vanuit functioneel, uitleg, een visual, een codevoorbeeld, een "lees de code"-oefening, een mini-quiz, "in je job" en een samenvatting. Door die vaste volgorde weet je altijd waar je iets terugvindt. Wil je snel herhalen? Klap alles in en open alleen de samenvatting.
+
+### Code lezen op een klein scherm
+
+Codeblokken scrollen horizontaal binnen het blok; de pagina zelf blijft stil staan. Met **Regels** zet je regelnummers aan, met **Kopieer** kopieer je de code. In sommige blokken staan genummerde bolletjes: tik erop en onderaan schuift de uitleg bij die regel open. In Profiel kan je regelnummers standaard aanzetten en de lettergrootte instellen (S, M of L).
+
+### Voortgang, notities en offline
+
+Er is geen login en geen server. Je voortgang, bladwijzers en notities worden lokaal op je toestel bewaard. In **Profiel** exporteer je alles naar een JSON-bestand en importeer je het op een ander toestel. Notities kan je ook als Markdown exporteren, handig om in een spec te plakken.
+
+Na je eerste bezoek werkt de app volledig offline, ook op de trein. Installeer ze daarvoor op je homescherm:
+
+- **iPhone (Safari):** tik op de deelknop en kies **Zet op beginscherm**.
+- **Android (Chrome):** open het menu (drie puntjes) en kies **App installeren** of **Toevoegen aan startscherm**.
+
+### Afspraken in de voorbeelden
+
+Alle AL-voorbeelden gebruiken het prefix `ALA` (van AL Academy) en object-ID's tussen 50100 en 50199. Zo zie je meteen wat "eigen" code is en wat standaard BC. Technische termen blijven Engels, zoals in BC zelf: je zegt "TableExtension", niet "tabeluitbreiding".
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="Home (Role Center) → Modules (List page) → Hoofdstuk (Card page)">
+  <AppMap />
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Dit is het bekendste stukje AL: het "Hello world"-voorbeeld dat VS Code maakt bij een nieuw project, hier met ons prefix. Tik op de bolletjes.
+
+<AnnotatedCode notes={[
+  "Een **pageextension** breidt een bestaande pagina uit. `50100` is het object-ID, `\"ALA Customer List Ext\"` de naam, en `extends \"Customer List\"` zegt welke standaardpagina we uitbreiden: de klantenlijst.",
+  "Een **trigger** is code die BC zelf aanroept op een vast moment. `OnOpenPage` gaat af telkens iemand de pagina opent.",
+  "`begin` en `end;` omsluiten de code die uitgevoerd wordt, zoals accolades in andere talen.",
+  "`Message` toont een berichtvenster met een OK-knop. De tekst staat tussen enkele quotes.",
+]}>
+
+```al title="HelloWorld.al" mark=1,3,4,5
+pageextension 50100 "ALA Customer List Ext" extends "Customer List"
+{
+    trigger OnOpenPage()
+    begin
+        Message('Hallo! Deze extensie is gepubliceerd.');
+    end;
+}
+```
+
+</AnnotatedCode>
+
+Elke keer dat iemand de klantenlijst opent, verschijnt dus dat bericht. Nutteloos in productie, maar perfect om te testen of je extensie echt draait.
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Wat ziet de gebruiker wanneer deze extensie geïnstalleerd is?">
+
+```al
+pageextension 50101 "ALA Item List Ext" extends "Item List"
+{
+    trigger OnOpenPage()
+    begin
+        Message('Je bekijkt %1 artikels.', Rec.Count());
+    end;
+}
+```
+
+<Answer>
+
+Bij het openen van de **artikellijst** (page "Item List") verschijnt een bericht zoals "Je bekijkt 32 artikels.". `%1` is een plaatshouder die vervangen wordt door de eerste waarde na de tekst: `Rec.Count()`, het aantal records. `Rec` is het record waarop de pagina draait, hier de tabel Item. Meer over `Rec` in module 3 en 4.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Op de trein of tussen twee meetings:** lees een hoofdstuk en zet de "Probeer het zelf"-opdrachten op je lijst. Aan je laptop werk je die lijst af.
+- **In een gesprek met een developer:** open de **Spiekbrief** of de **Woordenlijst** om snel een term op te zoeken, zoals het verschil tussen een PTE en een AppSource-app.
+- **Voor een spec:** noteer per hoofdstuk wat je opvalt bij je klant, exporteer je notities als Markdown en gebruik ze als basis voor je functionele of technische spec.
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- De app volgt de BC-structuur: Role Center → List page → Card page met FastTabs en een action bar.
+- Elk hoofdstuk heeft dezelfde negen blokken en duurt ongeveer vijf minuten.
+- Alles staat lokaal en werkt offline; met export en import neem je je voortgang mee.
+
+<Termen ids={["extensie", "pageextension", "pte"]} />
+
+</FastTab>

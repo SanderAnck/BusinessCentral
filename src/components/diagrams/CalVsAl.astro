@@ -1,0 +1,41 @@
+---
+import Arrow from './Arrow.astro';
+---
+<svg viewBox="0 0 360 300" role="img" aria-labelledby="cal-t cal-d">
+  <title id="cal-t">C/AL-wijzigingen versus AL-extensies</title>
+  <desc id="cal-d">Links: bij C/AL zitten de wijzigingen van de partner in de standaardcode zelf. Rechts: bij AL blijft de Base App onaangeroerd en haken extensies erop in via events.</desc>
+  <Arrow id="cal-arr" />
+  <text x="88" y="20" text-anchor="middle" class="dia-text--bold">C/AL (legacy)</text>
+  <text x="272" y="20" text-anchor="middle" class="dia-text--bold">AL (nu)</text>
+  <line x1="180" y1="8" x2="180" y2="290" class="dia-line dia-line--dash" />
+
+  <!-- Links: één blok met wijzigingen erin -->
+  <rect x="14" y="36" width="148" height="200" rx="4" class="dia-box--2" />
+  <text x="88" y="58" text-anchor="middle" class="dia-text">Standaard NAV-code</text>
+  <rect x="26" y="72" width="124" height="22" rx="2" class="dia-box--4" />
+  <text x="88" y="88" text-anchor="middle" class="dia-text--muted">//ALA001 &gt;&gt; wijziging</text>
+  <rect x="26" y="104" width="124" height="14" rx="2" class="dia-box" />
+  <rect x="26" y="126" width="124" height="22" rx="2" class="dia-box--4" />
+  <text x="88" y="142" text-anchor="middle" class="dia-text--muted">//ALA002 &gt;&gt; wijziging</text>
+  <rect x="26" y="156" width="124" height="14" rx="2" class="dia-box" />
+  <rect x="26" y="178" width="124" height="22" rx="2" class="dia-box--4" />
+  <text x="88" y="194" text-anchor="middle" class="dia-text--muted">nieuw veld in tabel 18</text>
+  <text x="88" y="226" text-anchor="middle" class="dia-text--muted">alles in één database</text>
+  <text x="88" y="262" text-anchor="middle" class="dia-text">Upgrade = elke wijziging</text>
+  <text x="88" y="278" text-anchor="middle" class="dia-text">handmatig mergen</text>
+
+  <!-- Rechts: lagen -->
+  <rect x="198" y="36" width="148" height="44" rx="4" class="dia-box--1" />
+  <text x="272" y="56" text-anchor="middle" class="dia-text">Extensie ALA</text>
+  <text x="272" y="72" text-anchor="middle" class="dia-text--muted">eigen .app-bestand</text>
+  <path d="M232 84v40" class="dia-line" marker-end="url(#cal-arr)" />
+  <text x="240" y="108" class="dia-text--muted">event subscriber</text>
+  <path d="M312 84v40" class="dia-line dia-line--dash" marker-end="url(#cal-arr)" />
+  <text x="318" y="108" class="dia-text--muted" text-anchor="start"></text>
+  <rect x="198" y="128" width="148" height="108" rx="4" class="dia-box--2" />
+  <text x="272" y="160" text-anchor="middle" class="dia-text">Base Application</text>
+  <text x="272" y="178" text-anchor="middle" class="dia-text--muted">onaangeroerd,</text>
+  <text x="272" y="194" text-anchor="middle" class="dia-text--muted">Microsoft levert updates</text>
+  <text x="272" y="262" text-anchor="middle" class="dia-text">Upgrade = extensie</text>
+  <text x="272" y="278" text-anchor="middle" class="dia-text">opnieuw compileren en testen</text>
+</svg>

@@ -1,0 +1,179 @@
+---
+id: "1.5"
+module: 1
+titel: "Sandbox vs. Production en het admin center"
+duur: 5
+niveau: basis
+leerdoelen:
+  - het verschil tussen een sandbox- en een productie-environment uitleggen
+  - beschrijven hoe een extensie van development naar productie gaat
+  - code herkennen die zich anders gedraagt in een sandbox
+tags: [environments, sandbox, admin center]
+bronnen:
+  - titel: "Managing production and sandbox environments"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/tenant-admin-center-environments"
+  - titel: "Copy an environment"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/tenant-admin-center-environments-copy"
+  - titel: "Prepare for major updates with preview environments"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/preview-environments"
+  - titel: "Deploying a tenant customization"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-deploy-tenant-customization"
+quiz:
+  - vraag: "Je wil een nieuwe extensie testen met echte klantdata, zonder risico. Wat doe je?"
+    opties:
+      - "Rechtstreeks publiceren in productie, buiten de kantooruren"
+      - "Productie kopiëren naar een sandbox in het admin center en daar testen"
+      - "Een nieuwe company aanmaken in productie"
+    juist: 1
+    uitleg: "Een kopie van productie naar een sandbox geeft je realistische data in een afgeschermde omgeving."
+  - vraag: "Hoe komt een PTE in de productie-environment?"
+    opties:
+      - "Met F5 vanuit VS Code"
+      - "Door het .app-bestand te uploaden via Extension Management of het admin center, of via een pipeline"
+      - "Microsoft installeert ze automatisch"
+    juist: 1
+    uitleg: "Vanuit VS Code publiceer je alleen naar sandboxes. Productie krijgt een getest .app-pakket via upload of AL-Go."
+  - vraag: "Waarvoor dient een preview-environment?"
+    opties:
+      - "Om je extensies te testen op de volgende major release, voor die uitkomt"
+      - "Om nieuwe gebruikers op te leiden"
+      - "Om back-ups te bewaren"
+    juist: 0
+    uitleg: "Een paar weken voor een major release kan je een sandbox op de previewversie aanmaken om je extensies vooraf te testen."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Je kent het verschil tussen de "live" omgeving waar de klant factureert en de testomgeving waar key users nieuwe processen uitproberen. Je hebt ook al eens gemerkt dat je in een testomgeving niet per ongeluk een echte e-mail of betaling wil versturen. Technisch heten die omgevingen **environments**: één **Production** en een of meer **Sandboxes**, beheerd in het **Business Central admin center**.
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### Tenant en environments
+
+Een klant heeft één **tenant**: de Microsoft Entra-organisatie, dezelfde als voor Microsoft 365. Binnen die tenant kan de klant meerdere BC-**environments** hebben. Elke environment is een afzonderlijke BC-installatie met een eigen database, eigen companies, een eigen versie en eigen geïnstalleerde extensies.
+
+- **Production:** de echte omgeving. Hier wordt geboekt en gefactureerd.
+- **Sandbox:** een omgeving om te testen, te ontwikkelen en op te leiden. Een sandbox kan leeg starten (met demodata) of een **kopie van productie** zijn.
+
+Hoeveel environments een klant mag hebben en hoeveel opslag, hangt af van de licenties. Je ziet het in het admin center.
+
+### Wat kan je in het admin center?
+
+Het admin center (bereikbaar via de link in BC of rechtstreeks voor beheerders) toont alle environments van de tenant. Je kan er:
+
+- environments aanmaken, kopiëren, hernoemen, herstellen naar een eerder tijdstip en verwijderen;
+- het **update-venster** instellen, zodat Microsoft niet midden in de dag update;
+- een update plannen naar een nieuwe versie;
+- apps beheren en geïnstalleerde extensies bekijken;
+- telemetrie koppelen aan Application Insights (module 9.7).
+
+### Wat is anders in een sandbox?
+
+- **Publiceren vanuit VS Code mag** in een sandbox; in productie niet.
+- Een kopie van productie neemt de data mee, maar BC zet bepaalde zaken uit om ongelukken te vermijden, zoals uitgaande HTTP-calls van extensies en geplande taken.
+- Je kan een sandbox ook op een **preview** van de volgende major release laten draaien, om je extensies vooraf te testen.
+
+<Callout type="check">
+Welke instellingen precies uitgeschakeld worden bij een kopie, evolueert met de releases. Kijk het na in de pagina "Copy an environment" (zie Bronnen) voor je een test plant.
+</Callout>
+
+### De weg van je code
+
+1. Je ontwikkelt en debugt in een **development-sandbox** (F5 vanuit VS Code).
+2. Key users testen in een **test-sandbox**, liefst een recente kopie van productie.
+3. Na goedkeuring gaat het `.app`-bestand naar **productie**: via Extension Management, het admin center of een pipeline zoals AL-Go (module 9.5).
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="Eén tenant, meerdere environments: van VS Code naar sandbox, en via upload of pipeline naar productie">
+  <Environments />
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Code die met de buitenwereld praat, beschermt zich vaak zelf tegen sandboxes. Zo stuurt een sandbox nooit per ongeluk een order naar het echte magazijn:
+
+<AnnotatedCode notes={[
+  "De procedure krijgt de verkoopkop (table 36 \"Sales Header\") mee als parameter.",
+  "`Environment Information` (System Application) weet in welke soort environment de code draait.",
+  "Draaien we in een sandbox? Dan tonen we een bericht en stoppen we met `exit`. De rest van de procedure wordt niet uitgevoerd.",
+  "Hier zou de echte koppeling komen. Hoe je vanuit AL een externe API aanroept, leer je in module 8.8.",
+]}>
+
+```al title="OrderExport.Codeunit.al" mark=3,5,7,12
+codeunit 50101 "ALA Order Export"
+{
+    procedure SendToWarehouse(SalesHeader: Record "Sales Header")
+    var
+        EnvironmentInformation: Codeunit "Environment Information";
+    begin
+        if EnvironmentInformation.IsSandbox() then begin
+            Message('Sandbox: order %1 wordt niet echt naar het magazijn gestuurd.', SalesHeader."No.");
+            exit;
+        end;
+
+        // Echte koppeling met het magazijn (zie module 8)
+    end;
+}
+```
+
+</AnnotatedCode>
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Waar zit de fout in deze variant?">
+
+```al
+procedure SendToWarehouse(SalesHeader: Record "Sales Header")
+var
+    EnvironmentInformation: Codeunit "Environment Information";
+begin
+    if EnvironmentInformation.IsProduction() then
+        exit;
+
+    SendOrderToWarehouseApi(SalesHeader);
+end;
+```
+
+<Answer>
+
+De voorwaarde is **omgekeerd**. In productie stopt de code meteen (`exit`), dus daar wordt nooit iets verstuurd. In elke sandbox wordt de order wél naar het magazijn gestuurd, en net dat wilden we vermijden. De juiste voorwaarde is `if not EnvironmentInformation.IsProduction() then exit;` of, zoals in het voorbeeld, `if EnvironmentInformation.IsSandbox() then exit;`.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Testplan:** vraag voor elke acceptatietest een verse kopie van productie. Testen op oude data geeft vals vertrouwen.
+- **Koppelingen:** vraag bij elke integratie: "wat gebeurt er in een sandbox?" Een goede extensie stuurt vanuit een sandbox geen echte facturen, mails of betalingen.
+- **Major releases:** plan twee keer per jaar een test op een preview-sandbox. Zo vind je problemen met extensies voor de klant ze vindt.
+
+<TryIt id="1-5-admin-center" titel="Het admin center verkennen">
+Open het Business Central admin center van je (demo)tenant. Bekijk welke environments er zijn, op welke versie ze draaien en wat het update-venster is. Maak, als je de rechten hebt, een nieuwe sandbox aan voor je oefeningen in module 2.
+</TryIt>
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- Een **tenant** bevat één of meer **environments**: Production en Sandboxes, elk met eigen data en extensies.
+- Het **admin center** beheert environments, kopieën, updates en apps.
+- Vanuit VS Code publiceer je alleen naar een **sandbox**; productie krijgt een getest `.app`-pakket via upload of pipeline.
+
+<Termen ids={["tenant", "environment", "sandbox", "company"]} />
+
+</FastTab>

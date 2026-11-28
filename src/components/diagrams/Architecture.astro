@@ -1,0 +1,44 @@
+---
+import Arrow from './Arrow.astro';
+---
+<svg viewBox="0 0 360 470" role="img" aria-labelledby="arch-t arch-d">
+  <title id="arch-t">Architectuur van Business Central</title>
+  <desc id="arch-d">Drie lagen: clients praten via HTTPS met de Business Central Server (service tier), die via SQL met de database praat. De extensies draaien op de service tier, bovenop Base App en System App.</desc>
+  <Arrow id="arch-arr" />
+  <!-- Clients -->
+  <text x="16" y="22" class="dia-text--bold">1. Clients</text>
+  <rect x="16" y="32" width="78" height="44" rx="4" class="dia-box--2" />
+  <text x="55" y="58" text-anchor="middle" class="dia-text">Web client</text>
+  <rect x="102" y="32" width="78" height="44" rx="4" class="dia-box--2" />
+  <text x="141" y="52" text-anchor="middle" class="dia-text">Mobile</text>
+  <text x="141" y="67" text-anchor="middle" class="dia-text--muted">iOS/Android</text>
+  <rect x="188" y="32" width="72" height="44" rx="4" class="dia-box--2" />
+  <text x="224" y="58" text-anchor="middle" class="dia-text">Teams</text>
+  <rect x="268" y="32" width="76" height="44" rx="4" class="dia-box--2" />
+  <text x="306" y="52" text-anchor="middle" class="dia-text">API's</text>
+  <text x="306" y="67" text-anchor="middle" class="dia-text--muted">Power BI, …</text>
+  <path d="M180 82v34" class="dia-line" marker-start="url(#arch-arr)" marker-end="url(#arch-arr)" />
+  <text x="190" y="104" class="dia-text--muted">HTTPS</text>
+
+  <!-- Service tier -->
+  <text x="16" y="138" class="dia-text--bold">2. Business Central Server (service tier)</text>
+  <rect x="16" y="148" width="328" height="182" rx="6" class="dia-box--1" />
+  <rect x="32" y="162" width="296" height="34" rx="4" class="dia-box" />
+  <text x="180" y="184" text-anchor="middle" class="dia-text">Jouw extensies (PTE) en AppSource-apps</text>
+  <rect x="32" y="204" width="296" height="34" rx="4" class="dia-box" />
+  <text x="180" y="226" text-anchor="middle" class="dia-text">Base Application (Microsoft)</text>
+  <rect x="32" y="246" width="296" height="34" rx="4" class="dia-box" />
+  <text x="180" y="268" text-anchor="middle" class="dia-text">System Application (Microsoft)</text>
+  <text x="180" y="304" text-anchor="middle" class="dia-text--muted">Runtime: voert de gecompileerde AL-code uit,</text>
+  <text x="180" y="319" text-anchor="middle" class="dia-text--muted">beheert sessies, rechten en caching</text>
+  <path d="M180 336v34" class="dia-line" marker-start="url(#arch-arr)" marker-end="url(#arch-arr)" />
+  <text x="190" y="358" class="dia-text--muted">SQL</text>
+
+  <!-- Database -->
+  <text x="16" y="392" class="dia-text--bold">3. Database</text>
+  <ellipse cx="180" cy="410" rx="120" ry="10" class="dia-box--4" />
+  <path d="M60 410v38a120 10 0 0 0 240 0v-38" class="dia-box--4" />
+  <ellipse cx="180" cy="410" rx="120" ry="10" class="dia-box--4" />
+  <text x="180" y="440" text-anchor="middle" class="dia-text">Azure SQL (SaaS) of SQL Server</text>
+  <text x="180" y="456" text-anchor="middle" class="dia-text--muted">tabellen + data per company</text>
+</svg>

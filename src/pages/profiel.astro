@@ -1,0 +1,140 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import FastTab from '../components/FastTab.astro';
+import { getChapters, chapterUrl } from '../data/chapters';
+const chapters = await getChapters();
+const index = Object.fromEntries(chapters.map((c) => [c.data.id, { t: c.data.titel, u: chapterUrl(c.data.id) }]));
+---
+<Base title="Profiel" nav="profiel" context="Profiel">
+  <div class="page-title"><h1>Profiel</h1><p>Instellingen, je voortgang en je eigen notities. Alles staat lokaal op dit toestel.</p></div>
+
+  <FastTab title="Weergave" id="weergave">
+    <div class="field-row"><span>Thema</span>
+      <div class="segmented" role="group" aria-label="Thema" data-setting="theme">
+        <button type="button" data-value="auto">Systeem</button><button type="button" data-value="light">Licht</button><button type="button" data-value="dark">Donker</button>
+      </div>
+    </div>
+    <div class="field-row"><span>Lettergrootte</span>
+      <div class="segmented" role="group" aria-label="Lettergrootte" data-setting="font">
+        <button type="button" data-value="s">S</button><button type="button" data-value="m">M</button><button type="button" data-value="l">L</button>
+      </div>
+    </div>
+    <div class="field-row"><span>Regelnummers in code</span>
+      <div class="segmented" role="group" aria-label="Regelnummers standaard tonen" data-setting="lineNumbers">
+        <button type="button" data-value="false">Uit</button><button type="button" data-value="true">Aan</button>
+      </div>
+    </div>
+  </FastTab>
+
+  <FastTab title="Voortgang" id="quiz">
+    <p id="stats" class="muted"></p>
+    <ul id="done-list" class="search-results"></ul>
+  </FastTab>
+
+  <FastTab title="Bladwijzers" id="bladwijzers">
+    <ul id="bm-list" class="search-results"></ul>
+  </FastTab>
+
+  <FastTab title="Voor achter de pc" id="todo" hint="opdrachten voor aan de laptop">
+    <p class="small muted">Opdrachten uit de "Probeer het zelf"-blokken. Vink ze af als je ze gedaan hebt.</p>
+    <ul id="todo-list" class="checklist"></ul>
+  </FastTab>
+
+  <FastTab title="Mijn notities" id="notities">
+    <div id="notes-list"></div>
+    <div class="btn-row" style="margin-top:12px"><button class="btn" type="button" id="export-md"><Icon name="download" /> Exporteer als Markdown</button></div>
+  </FastTab>
+
+  <FastTab title="Gegevens" id="gegevens">
+    <p class="small muted">Exporteer je voortgang naar een JSON-bestand en importeer het op een ander toestel.</p>
+    <div class="btn-row">
+      <button class="btn btn--primary" type="button" id="export-json"><Icon name="download" /> Exporteer (JSON)</button>
+      <label class="btn" for="import-file"><Icon name="upload" /> Importeer</label>
+      <input type="file" id="import-file" accept="application/json,.json" class="sr-only" />
+      <button class="btn" type="button" id="reset"><Icon name="trash" /> Alles wissen</button>
+    </div>
+    <p class="small muted" id="data-status" aria-live="polite" style="margin-top:8px"></p>
+  </FastTab>
+
+  <script id="profile-data" type="application/json" set:html={JSON.stringify(index)} />
+</Base>
+<script>
+  import { load, update, exportJson, importJson, resetAll, download, toast, currentStreak, today } from '../scripts/store';
+  import { applySettings } from '../scripts/app';
+
+  const index: Record<string, { t: string; u: string }> = JSON.parse(document.getElementById('profile-data')!.textContent!);
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const link = (id: string) => (index[id] ? `<a href="${index[id].u}"><strong>${id} ${esc(index[id].t)}</strong></a>` : `<strong>${esc(id)}</strong>`);
+
+  function renderSettings() {
+    const st = load().settings as Record<string, unknown>;
+    document.querySelectorAll<HTMLElement>('[data-setting]').forEach((g) => {
+      g.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(String(st[g.dataset.setting!]) === b.dataset.value)));
+    });
+  }
+  document.querySelectorAll<HTMLElement>('[data-setting]').forEach((g) =>
+    g.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      const key = g.dataset.setting!;
+      const v = key === 'lineNumbers' ? b.dataset.value === 'true' : b.dataset.value;
+      update((s) => ((s.settings as any)[key] = v));
+      applySettings();
+      renderSettings();
+    }),
+  );
+
+  function render() {
+    const s = load();
+    renderSettings();
+    const done = Object.keys(s.completed).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const q = Object.values(s.quiz);
+    const pct = q.length ? Math.round((q.reduce((a, r) => a + r.score, 0) / q.reduce((a, r) => a + r.total, 0)) * 100) : null;
+    document.getElementById('stats')!.textContent = `${done.length} hoofdstukken voltooid · streak ${currentStreak(s)} dagen (record ${s.streak.best}) · quizscore ${pct === null ? 'nog geen' : pct + '%'}`;
+    document.getElementById('done-list')!.innerHTML = done.length
+      ? done.map((id) => `<li><a href="${index[id]?.u ?? '#'}"><strong>${id} ${esc(index[id]?.t ?? '')}</strong><span class="small muted">voltooid op ${new Date(s.completed[id]).toLocaleDateString('nl-BE')}${s.quiz[id] ? ` · quiz ${s.quiz[id].score}/${s.quiz[id].total}` : ''}</span></a></li>`).join('')
+      : '<li class="empty">Nog geen hoofdstukken voltooid.</li>';
+    document.getElementById('bm-list')!.innerHTML = s.bookmarks.length
+      ? s.bookmarks.map((id) => `<li>${link(id).replace('<a ', '<a style="display:block;padding:12px 0" ')}</li>`).join('')
+      : '<li class="empty">Nog geen bladwijzers. Tik op "Bewaar" in een hoofdstuk.</li>';
+    document.getElementById('todo-list')!.innerHTML = s.todos.length
+      ? s.todos.map((t) => `<li class="${t.done ? 'is-done' : ''}"><input type="checkbox" data-todo="${esc(t.id)}" ${t.done ? 'checked' : ''} aria-label="Gedaan"><span><span class="checklist__text">${esc(t.text)}</span><span class="checklist__src">${link(t.chapter)}</span></span><button type="button" class="linkbtn" data-del="${esc(t.id)}" aria-label="Verwijderen">Verwijder</button></li>`).join('')
+      : '<li class="empty" style="display:block">Je lijst is leeg. Voeg opdrachten toe vanuit de "Probeer het zelf"-blokken.</li>';
+    const notes = Object.entries(s.notes);
+    document.getElementById('notes-list')!.innerHTML = notes.length
+      ? notes.map(([id, n]) => `<div style="padding:8px 0;border-bottom:1px solid var(--border)">${link(id)}<p style="white-space:pre-wrap;margin:4px 0 0">${esc(n.text)}</p></div>`).join('')
+      : '<p class="empty">Nog geen notities. Je vindt het notitieveld onderaan elk hoofdstuk.</p>';
+  }
+
+  document.getElementById('todo-list')!.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.dataset.todo) update((s) => { const x = s.todos.find((y) => y.id === t.dataset.todo); if (x) x.done = (t as HTMLInputElement).checked; });
+    if (t.dataset.del) update((s) => (s.todos = s.todos.filter((y) => y.id !== t.dataset.del)));
+    render();
+  });
+
+  document.getElementById('export-json')!.addEventListener('click', () => download(`al-academy-${today()}.json`, exportJson()));
+  document.getElementById('export-md')!.addEventListener('click', () => {
+    const s = load();
+    const md = ['# Mijn notities: AL Academy', ''];
+    for (const [id, n] of Object.entries(s.notes)) md.push(`## ${id} ${index[id]?.t ?? ''}`, '', n.text, '');
+    if (s.todos.length) { md.push('## Voor achter de pc', ''); s.todos.forEach((t) => md.push(`- [${t.done ? 'x' : ' '}] ${t.text}`)); }
+    download(`al-academy-notities-${today()}.md`, md.join('\n'), 'text/markdown');
+  });
+  const status = document.getElementById('data-status')!;
+  document.getElementById('import-file')!.addEventListener('change', async (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (!f) return;
+    try { importJson(await f.text()); applySettings(); render(); status.textContent = 'Import gelukt.'; toast('Voortgang geïmporteerd'); }
+    catch (err) { status.textContent = `Import mislukt: ${(err as Error).message}`; }
+  });
+  const reset = document.getElementById('reset') as HTMLButtonElement;
+  let armed = false;
+  reset.addEventListener('click', () => {
+    if (!armed) { armed = true; reset.lastChild!.textContent = ' Tik nogmaals om te wissen'; setTimeout(() => { armed = false; reset.lastChild!.textContent = ' Alles wissen'; }, 4000); return; }
+    resetAll(); applySettings(); render(); status.textContent = 'Alle gegevens zijn gewist.'; armed = false; reset.lastChild!.textContent = ' Alles wissen';
+  });
+
+  render();
+</script>

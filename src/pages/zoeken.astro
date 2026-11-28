@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../data/chapters';
+---
+<Base title="Zoeken" nav="zoeken" context="Zoeken">
+  <div class="page-title"><h1>Zoeken</h1><p>Doorzoek alle hoofdstukken en de woordenlijst. Werkt ook offline.</p></div>
+  <form class="card" role="search" onsubmit="return false" style="padding:12px">
+    <label class="sr-only" for="q">Zoekterm</label>
+    <input id="q" type="search" placeholder="bv. launch.json, sandbox, symbols" autocomplete="off" enterkeyhint="search" />
+  </form>
+  <div class="card" aria-live="polite">
+    <p class="small muted" id="count" style="margin:0">Typ minstens 2 tekens.</p>
+    <ul class="search-results" id="results"></ul>
+  </div>
+</Base>
+<script define:vars={{ indexUrl: url('search-index.json') }}>
+  window.__ALA_INDEX = indexUrl;
+</script>
+<script>
+  type Doc = { t: string; u: string; k: string; x: string };
+  const input = document.getElementById('q') as HTMLInputElement;
+  const list = document.getElementById('results')!;
+  const count = document.getElementById('count')!;
+  let docs: Doc[] = [];
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  fetch((window as any).__ALA_INDEX)
+    .then((r) => r.json())
+    .then((d) => {
+      docs = d;
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) { input.value = q; run(); }
+    })
+    .catch(() => (count.textContent = 'De zoekindex kon niet geladen worden.'));
+
+  function snippet(text: string, terms: string[]) {
+    const n = norm(text);
+    const pos = Math.max(0, n.indexOf(terms[0]));
+    const start = Math.max(0, pos - 60);
+    let s = esc((start > 0 ? '…' : '') + text.slice(start, start + 180) + '…');
+    for (const t of terms) {
+      if (t.length < 2) continue;
+      s = s.replace(new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<mark>$1</mark>');
+    }
+    return s;
+  }
+
+  function run() {
+    const q = norm(input.value.trim());
+    if (q.length < 2) { list.innerHTML = ''; count.textContent = 'Typ minstens 2 tekens.'; return; }
+    const terms = q.split(/\s+/).filter(Boolean);
+    const hits = docs
+      .map((d) => {
+        const t = norm(d.t), x = norm(d.x);
+        let score = 0;
+        for (const term of terms) {
+          if (!t.includes(term) && !x.includes(term)) return null;
+          score += (t.includes(term) ? 10 : 0) + Math.min(10, x.split(term).length - 1);
+        }
+        return { d, score };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b!.score - a!.score)
+      .slice(0, 30) as { d: Doc; score: number }[];
+    count.textContent = hits.length ? `${hits.length} resultaten` : 'Geen resultaten.';
+    list.innerHTML = hits
+      .map(({ d }) => `<li><a href="${d.u}"><strong>${esc(d.t)}</strong> <span class="chip">${d.k}</span><span class="small muted">${snippet(d.x, terms)}</span></a></li>`)
+      .join('');
+  }
+  let t: ReturnType<typeof setTimeout>;
+  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 120); });
+  input.focus();
+</script>

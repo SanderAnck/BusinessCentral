@@ -1,0 +1,39 @@
+---
+// Eenvoudige lijn-iconen (eigen tekeningen, Fluent-geïnspireerd).
+const paths: Record<string, string> = {
+  home: 'M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z',
+  list: 'M8.5 6h12M8.5 12h12M8.5 18h12M4 6h.5M4 12h.5M4 18h.5',
+  search: 'M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5l-5-5',
+  sheet: 'M6 2.5h8.5l4.5 4.5v14.5H6zM14 2.5V7.5h5M9 12h7M9 15.5h7M9 9h2.5',
+  user: 'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.5c1.1-3.6 4.3-5.5 8-5.5s6.9 1.9 8 5.5',
+  chevron: 'M6 9l6 6 6-6',
+  left: 'M15 18l-6-6 6-6',
+  right: 'M9 18l6-6-6-6',
+  check: 'M4.5 12.5l4.5 4.5 10.5-10.5',
+  checkcircle: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.3l2.8 2.7L16.5 9.5',
+  quiz: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.8v.2',
+  bookmark: 'M6.5 3.5h11v17l-5.5-4-5.5 4z',
+  sun: 'M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+  expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.5v.2',
+  tip: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z',
+  history: 'M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4M12 7.5V12l3 2',
+  warn: 'M12 3.5 2.5 20h19zM12 10v4.5M12 17v.2',
+  laptop: 'M4.5 5.5h15v10h-15zM2 18.5h20',
+  book: 'M4 4.5h6a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5H4zM20 4.5h-6a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5H20z',
+  flame: 'M12 21c-3.6 0-6-2.4-6-5.6 0-3.4 2.6-5 3.4-8.4 2 1.2 3 3 3 4.6 1-.6 1.6-1.8 1.6-3 2.3 1.6 4 4 4 6.8 0 3.2-2.4 5.6-6 5.6z',
+  play: 'M7 4.5v15l12-7.5z',
+  download: 'M12 3.5v12M7 11l5 5 5-5M4 20.5h16',
+  upload: 'M12 16.5v-12M7 9l5-5 5 5M4 20.5h16',
+  trash: 'M4 6.5h16M9.5 6.5V4h5v2.5M6 6.5l1 14h10l1-14',
+  note: 'M4 20h4.5L19.5 9 15 4.5 4 15.5zM13 6.5l4.5 4.5',
+  copy: 'M8.5 8.5h11v11h-11zM15.5 8.5v-4h-11v11h4',
+  close: 'M6 6l12 12M18 6 6 18',
+  external: 'M14 4.5h5.5V10M19.5 4.5 11 13M18 14v5.5H4.5V6H10',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+};
+interface Props { name: keyof typeof paths | string; size?: number; class?: string }
+const { name, size = 20, class: cls } = Astro.props;
+---
+<svg class={cls} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={paths[name] ?? paths.info} /></svg>

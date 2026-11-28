@@ -1,0 +1,25 @@
+---
+import Arrow from './Arrow.astro';
+const steps = [
+  { t: 'Compileren', s: 'AL-code + symbols → fouten?', cls: 'dia-box--2' },
+  { t: '.app-pakket', s: 'Publisher_Naam_1.0.0.0.app', cls: 'dia-box' },
+  { t: 'Publish + install', s: 'naar de sandbox uit launch.json', cls: 'dia-box--1' },
+  { t: 'Browser opent', s: 'startupObjectId, bv. page 22', cls: 'dia-box--3' },
+  { t: 'Debugger hangt aan', s: 'alleen bij F5, niet bij Ctrl+F5', cls: 'dia-box--4' },
+];
+---
+<svg viewBox="0 0 360 380" role="img" aria-labelledby="pub-t pub-d">
+  <title id="pub-t">Wat gebeurt er bij F5?</title>
+  <desc id="pub-d">Vijf stappen: compileren, een .app-pakket maken, publiceren en installeren op de sandbox, de browser opent het startobject, en de debugger wordt gekoppeld.</desc>
+  <Arrow id="pub-arr" />
+  {steps.map((st, i) => (
+    <g>
+      <circle cx="30" cy={36 + i * 72} r="14" class="dia-fill--1" />
+      <text x="30" y={41 + i * 72} text-anchor="middle" class="dia-text--white">{i + 1}</text>
+      <rect x="56" y={12 + i * 72} width="290" height="48" rx="4" class={st.cls} />
+      <text x="70" y={32 + i * 72} class="dia-text--bold">{st.t}</text>
+      <text x="70" y={50 + i * 72} class="dia-text--muted">{st.s}</text>
+      {i < steps.length - 1 && <path d={`M30 ${52 + i * 72}v38`} class="dia-line" marker-end="url(#pub-arr)" />}
+    </g>
+  ))}
+</svg>
