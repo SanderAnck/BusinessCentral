@@ -1,0 +1,172 @@
+---
+id: "1.1"
+module: 1
+titel: "BC-architectuur: client, service tier, database"
+duur: 5
+niveau: basis
+leerdoelen:
+  - de drie lagen van Business Central benoemen en uitleggen wat elke laag doet
+  - aangeven waar AL-code uitgevoerd wordt
+  - het verschil tussen SaaS en on-premises vanuit technisch standpunt uitleggen
+tags: [architectuur, SaaS, on-prem]
+bronnen:
+  - titel: "Component and system topology"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/deployment/product-and-architecture-overview"
+  - titel: "Service overview for Business Central online"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/service-overview"
+  - titel: "Extensibility overview"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-extensibility-overview"
+quiz:
+  - vraag: "Waar wordt je AL-code uitgevoerd?"
+    opties:
+      - "In de browser van de gebruiker"
+      - "Op de Business Central Server (service tier)"
+      - "Rechtstreeks in de SQL-database"
+    juist: 1
+    uitleg: "De service tier voert de gecompileerde AL-code uit. De web client toont alleen het resultaat en stuurt acties van de gebruiker door."
+  - vraag: "Wat beheert Microsoft bij Business Central online (SaaS)?"
+    opties:
+      - "Alleen de database"
+      - "Server, database, updates en back-ups; jij beheert extensies en data"
+      - "Niets, de partner host alles"
+    juist: 1
+    uitleg: "Bij SaaS host Microsoft de hele infrastructuur. Partners en klanten beheren environments, extensies, gebruikers en data via het admin center."
+  - vraag: "Waarom kan je bij SaaS geen eigen SQL-query's op de database uitvoeren?"
+    opties:
+      - "Omdat SQL niet gebruikt wordt"
+      - "Omdat je geen rechtstreekse toegang tot de database krijgt; alles gaat via de service tier (AL, API's)"
+      - "Omdat het te traag is"
+    juist: 1
+    uitleg: "Online heb je geen toegang tot SQL Server. Data lees je via AL, API's, OData of rapporten. On-prem kan het wel, maar ook daar is het afgeraden."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Je opent de klantenkaart in de browser, wijzigt de kredietlimiet en drukt op Enter. De waarde wordt gecontroleerd, bewaard en is meteen zichtbaar voor je collega. Functioneel is dat één handeling. Technisch passeert die handeling drie lagen: de **client** (je browser), de **service tier** (de BC-server) en de **database**.
+
+Als je weet welke laag wat doet, begrijp je meteen waarom een developer zegt "dat moet server-side" of "dat kan niet in SaaS".
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### Laag 1: de clients
+
+De **web client** is de browserversie die je dagelijks gebruikt. Daarnaast zijn er de mobiele apps, de integratie in Teams en Outlook, en "clients" zonder scherm, zoals Power BI of een externe toepassing die een API aanroept. Een client bevat geen bedrijfslogica. Hij toont pagina's en stuurt wat de gebruiker doet door naar de server.
+
+### Laag 2: de service tier
+
+De **Business Central Server**, vaak NST (NAV Server Tier) of service tier genoemd, is het hart. Hier draait:
+
+- de gecompileerde AL-code van Microsoft (System Application, Base Application) en van alle geïnstalleerde extensies;
+- het beheer van sessies, rechten, caching en achtergrondtaken (job queue);
+- de vertaling van AL-opdrachten zoals `Customer.Get('10000')` naar SQL.
+
+Belangrijk: **alle AL-code draait hier**, niet in de browser. Een `Message('...')` wordt op de server uitgevoerd; de server vraagt de client alleen om het venster te tonen.
+
+### Laag 3: de database
+
+Online is dat **Azure SQL**, on-prem een **SQL Server**. De database bevat de tabellen en de data per company. Je praat nooit rechtstreeks met de database: de service tier doet dat voor jou.
+
+### SaaS versus on-premises
+
+| | SaaS (online) | On-premises |
+|---|---|---|
+| Wie host? | Microsoft | Klant of partner |
+| Updates | Automatisch, twee major releases per jaar en maandelijkse updates | Zelf plannen en uitvoeren |
+| Maatwerk | Alleen als extensie | Extensies (en vroeger C/AL) |
+| Toegang tot SQL | Nee | Ja, maar afgeraden |
+
+Voor deze opleiding gaan we uit van SaaS, want daar evolueert BC naartoe. Verschillen voor on-prem vermelden we waar nodig.
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="Drie lagen: clients ↔ service tier (met extensies) ↔ database">
+  <Architecture />
+</Figure>
+
+Merk op dat jouw extensie in dezelfde laag zit als de Base App van Microsoft. Ze draait niet "ernaast" maar ermee verweven, en ze kan inhaken op standaardprocessen via events (module 6).
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Deze codeunit toont waar ze draait. De codeunit "Environment Information" komt uit de System Application.
+
+<AnnotatedCode notes={[
+  "Een **codeunit** is een object met alleen logica. `50100` ligt in onze range, `\"ALA Where Am I\"` is de naam met ons prefix.",
+  "Een variabele van het type `Codeunit` geeft je toegang tot de procedures van een andere codeunit, hier een codeunit uit de System Application.",
+  "`IsSaaS()` geeft `true` als de code in Business Central online draait. Die info komt van de service tier, niet van de browser.",
+  "`CompanyName()` is een ingebouwde functie die de huidige company teruggeeft. `\\` in een `Message`-tekst is een nieuwe regel.",
+]}>
+
+```al title="WhereAmI.Codeunit.al" mark=1,5,8,13
+codeunit 50100 "ALA Where Am I"
+{
+    procedure ShowContext()
+    var
+        EnvironmentInformation: Codeunit "Environment Information";
+        DeploymentTxt: Text;
+    begin
+        if EnvironmentInformation.IsSaaS() then
+            DeploymentTxt := 'SaaS (gehost door Microsoft)'
+        else
+            DeploymentTxt := 'On-premises';
+
+        Message('Company: %1\Environment: %2\Deployment: %3',
+            CompanyName(), EnvironmentInformation.GetEnvironmentName(), DeploymentTxt);
+    end;
+}
+```
+
+</AnnotatedCode>
+
+In module 3.7 leer je waarom je teksten zoals deze beter in een `Label` zet, zodat ze vertaalbaar zijn.
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Deze code draait wanneer een gebruiker op een actie klikt. Hoeveel keer gaat er data van de database naar de browser?">
+
+```al
+Customer.SetRange("Country/Region Code", 'BE');
+if Customer.FindSet() then
+    repeat
+        TotalCreditLimit += Customer."Credit Limit (LCY)";
+    until Customer.Next() = 0;
+Message('Totale kredietlimiet BE: %1', TotalCreditLimit);
+```
+
+<Answer>
+
+Geen enkele keer voor de klantrecords zelf. De lus loopt volledig op de **service tier**: die haalt de Belgische klanten uit de database en telt de kredietlimieten op. Alleen het eindresultaat, één bericht met een bedrag, gaat naar de browser. Dat is precies waarom zware verwerking server-side gebeurt en niet in de client.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Performanceklachten:** "de pagina is traag" kan in elke laag zitten: netwerk en browser (client), zware AL-code (service tier) of ontbrekende keys (database). Vraag de developer in welke laag hij het probleem ziet; in module 9 leer je telemetrie lezen.
+- **SaaS-gesprekken:** een klant die "even rechtstreeks in SQL wil kijken" moet je bij SaaS teleurstellen. Stel API's, Power BI of een Query-object voor.
+- **Upgrades:** bij SaaS komt de upgrade van Microsoft. Jij bent verantwoordelijk dat je extensies compatibel blijven (module 11.3).
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- Business Central heeft drie lagen: **client**, **service tier** en **database**.
+- Alle AL-code, ook jouw extensies, draait op de **service tier**.
+- Bij **SaaS** host Microsoft alles en krijg je geen rechtstreekse SQL-toegang; maatwerk kan alleen als extensie.
+
+<Termen ids={["service-tier", "base-app", "system-app", "codeunit"]} />
+
+</FastTab>

@@ -573,3 +573,8 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
   .card, .fasttab { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
   a { color: #000; }
 }
+
+/* Nagebouwd scherm naast code */
+.pair { display: grid; gap: 12px; min-width: 0; }
+.pair > * { min-width: 0; }
+@media (min-width: 820px) { .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; } }

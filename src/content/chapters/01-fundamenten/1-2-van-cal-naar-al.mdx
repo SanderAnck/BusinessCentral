@@ -1,0 +1,161 @@
+---
+id: "1.2"
+module: 1
+titel: "Van C/AL naar AL: waarom extensies"
+duur: 5
+niveau: basis
+leerdoelen:
+  - uitleggen waarom Microsoft overgestapt is van C/AL-wijzigingen naar AL-extensies
+  - het principe "niet aan de base app komen" verwoorden
+  - oude C/AL-code herkennen wanneer je die bij een klant tegenkomt
+tags: [C/AL, extensies, upgrade, legacy]
+bronnen:
+  - titel: "Differences in the development environments"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-differences"
+  - titel: "Extension objects overview"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-extension-object-overview"
+  - titel: "Upgrading customized C/AL application to Microsoft Base Application"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/upgrade/upgrade-to-microsoft-base-app"
+quiz:
+  - vraag: "Wat was het grootste probleem met C/AL-maatwerk?"
+    opties:
+      - "Het was te traag"
+      - "Wijzigingen zaten in de standaardcode zelf, dus bij elke upgrade moest alles opnieuw gemerged worden"
+      - "Het werkte niet met SQL Server"
+    juist: 1
+    uitleg: "Omdat de partner rechtstreeks in de objecten van Microsoft schreef, was elke upgrade een merge-project. Extensies lossen dat op."
+  - vraag: "Hoe voeg je in AL een veld toe aan de tabel Customer?"
+    opties:
+      - "Je opent table 18 en typt het veld erbij"
+      - "Met een `tableextension` die `extends Customer`"
+      - "Dat kan niet meer"
+    juist: 1
+    uitleg: "Een `tableextension` voegt velden toe zonder table 18 zelf te wijzigen. De Base App blijft onaangeroerd."
+  - vraag: "Je ziet in code bij een klant `//ALA001 >>` en `//ALA001 <<`. Wat is dat?"
+    opties:
+      - "Een AL-event"
+      - "Een typische C/AL-markering rond een wijziging in standaardcode: legacy"
+      - "Een fout in de code"
+    juist: 1
+    uitleg: "Partners markeerden hun wijzigingen met zulke commentaren om ze bij een upgrade terug te vinden. Je komt het nog tegen bij klanten op oude versies."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Misschien heb je een NAV-upgrade meegemaakt die maanden duurde. De reden: in NAV pasten partners de standaardcode rechtstreeks aan. Een extra veld op de klantenkaart, een controle bij het boeken: alles werd in de objecten van Microsoft zelf geschreven. Bij elke nieuwe versie moest iemand al die wijzigingen opnieuw "mergen" in de nieuwe code van Microsoft.
+
+AL en extensies zijn het antwoord daarop. Je maatwerk zit in een apart pakket, en de standaardcode blijft onaangeroerd.
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### C/AL en C/SIDE: de oude wereld
+
+<Callout type="legacy">
+**C/AL** was de programmeertaal van NAV, en **C/SIDE** de ontwikkelomgeving waarin je objecten opende in de Object Designer. Een object bewaarde je als `.fob`- of `.txt`-bestand. BC 14 was de laatste versie met C/SIDE; vanaf BC 15 (2019 release wave 2) is ook de Base App van Microsoft volledig in AL geschreven.
+</Callout>
+
+In C/SIDE kon je elke regel van elk standaardobject wijzigen. Dat gaf veel vrijheid, maar drie grote problemen:
+
+1. **Upgrades waren duur.** Elke wijziging moest bij elke nieuwe versie opnieuw ingebouwd worden.
+2. **Maatwerk botste.** Twee add-ons die dezelfde standaardregel aanpasten, zaten elkaar in de weg.
+3. **SaaS was onmogelijk.** Microsoft kan geen duizenden klanten automatisch updaten als elke klant andere standaardcode heeft.
+
+### AL en extensies: de nieuwe wereld
+
+AL is de opvolger van C/AL. De syntax lijkt sterk op elkaar (`begin..end`, `:=`, `Rec.`), maar de manier van werken is fundamenteel anders:
+
+- Je schrijft code in **VS Code**, als tekstbestanden (`.al`).
+- Je maatwerk wordt een **extensie**: een `.app`-pakket dat je installeert en weer kan verwijderen.
+- Je **wijzigt nooit** objecten van Microsoft. Je **breidt ze uit** met een `tableextension`, `pageextension`, `enumextension` of `reportextension`.
+- Wil je gedrag aanpassen, dan **haak je in** op een **event** dat Microsoft voorzien heeft (module 6), in plaats van regels toe te voegen in de boekingsroutine.
+
+### "Niet aan de base app komen"
+
+Dat is de gouden regel. In SaaS kan je de Base App zelfs niet wijzigen. Daardoor kan Microsoft BC updaten zonder jouw extensie te breken, zolang jouw extensie alleen officiële uitbreidingspunten gebruikt. Wat er wél kan breken, en hoe je dat inschat, zie je in module 11.3.
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="Links: wijzigingen in de standaardcode. Rechts: een aparte extensie die inhaakt via events.">
+  <CalVsAl />
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Vroeger opende een developer table 18 in C/SIDE en voegde een veld toe in het standaardobject. In AL ziet dat er zo uit:
+
+<AnnotatedCode notes={[
+  "`tableextension` met ID `50100`, onze naam, en `extends Customer`: we breiden table 18 uit zonder ze te wijzigen.",
+  "Het nieuwe veld krijgt een ID uit onze range (50100), een naam met prefix en een datatype. Het veld komt fysiek in een aparte, aan Customer gekoppelde tabel, maar voor de gebruiker en in AL voelt het als één tabel.",
+  "`DataClassification` is verplicht in moderne AL: je zegt welk soort data dit is (hier klantdata), voor privacy en GDPR.",
+]}>
+
+```al title="Customer.TableExt.al" mark=1,5,8
+tableextension 50100 "ALA Customer" extends Customer
+{
+    fields
+    {
+        field(50100; "ALA Preferred Contact Time"; Time)
+        {
+            Caption = 'Preferred Contact Time';
+            DataClassification = CustomerContent;
+        }
+    }
+}
+```
+
+</AnnotatedCode>
+
+Wordt de extensie verwijderd, dan verdwijnt het veld uit de schermen. De Base App heeft er nooit iets van gemerkt.
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Je krijgt dit stukje code van een klant op NAV 2016. Wat is het, en waarom is het een probleem bij een upgrade naar BC online?">
+
+```text
+// Codeunit 80 Sales-Post (C/AL, legacy)
+//ALA001 >>
+IF SalesHeader."Document Type" = SalesHeader."Document Type"::Order THEN
+  SalesHeader.TESTFIELD("External Document No.");
+//ALA001 <<
+```
+
+<Answer>
+
+Het is **C/AL-maatwerk midden in codeunit 80 "Sales-Post"**, de standaard boekingsroutine. De partner voegde een controle toe: bij een verkooporder moet het veld "External Document No." ingevuld zijn. De commentaren `//ALA001 >>` en `<<` markeren de wijziging.
+
+In BC online kan je codeunit 80 niet wijzigen. Bij de upgrade moet deze controle herschreven worden als **extensie** met een **event subscriber** die inhaakt vóór het boeken. Elke zulke markering is dus een regel op je lijst voor de impactanalyse.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Upgrade van NAV naar BC:** vraag een lijst van alle gewijzigde standaardobjecten. Elk gewijzigd object moet omgezet worden naar een extensie, vervangen door standaardfunctionaliteit of geschrapt. Dat bepaalt grotendeels de kost.
+- **In een spec:** schrijf nooit "pas codeunit 80 aan". Schrijf wat het gedrag moet zijn ("verplicht extern documentnummer bij boeken van een verkooporder") en laat de developer het juiste event kiezen.
+- **Code lezen:** hoofdletters zoals `IF`, `THEN`, `TESTFIELD` en markeringen zoals `//ALA001 >>` verraden C/AL. Moderne AL gebruikt meestal kleine letters voor keywords en PascalCase voor functies (`TestField`).
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- C/AL-maatwerk zat **in** de standaardcode, wat upgrades duur en SaaS onmogelijk maakte.
+- In AL maak je **extensies**: aparte pakketten die standaardobjecten **uitbreiden** en via **events** inhaken.
+- De gouden regel: **niet aan de base app komen**. In SaaS kan het zelfs niet.
+
+<Termen ids={["cal", "extensie", "tableextension", "event"]} />
+
+</FastTab>

@@ -1,0 +1,168 @@
+---
+id: "1.3"
+module: 1
+titel: "Soorten extensies: PTE, AppSource en dependencies"
+duur: 5
+niveau: basis
+leerdoelen:
+  - het verschil tussen een Per-Tenant Extension en een AppSource-app uitleggen
+  - de lagen Base App, System App en Business Foundation plaatsen
+  - een dependency in app.json lezen en begrijpen wat ze betekent
+tags: [PTE, AppSource, dependencies]
+bronnen:
+  - titel: "Extension types and scope"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-extension-types-and-scope"
+  - titel: "Object ranges"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-object-ranges"
+  - titel: "The Microsoft_Application.app file"
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-application-app-file"
+quiz:
+  - vraag: "Een klant wil een eigen goedkeuringsveld op de verkooporder, alleen voor hen. Welk type extensie?"
+    opties:
+      - "Een AppSource-app"
+      - "Een Per-Tenant Extension (PTE)"
+      - "Een wijziging in de Base App"
+    juist: 1
+    uitleg: "Maatwerk voor één klant is een PTE. AppSource is voor producten die je aan veel klanten verkoopt."
+  - vraag: "In welke ID-range liggen de objecten van een PTE?"
+    opties:
+      - "1–49999"
+      - "50000–99999"
+      - "70000000–74999999"
+    juist: 1
+    uitleg: "50000–99999 is de range voor maatwerk per tenant. AppSource-partners krijgen een eigen range van Microsoft."
+  - vraag: "Wat betekent een dependency in app.json?"
+    opties:
+      - "Dat jouw extensie een andere app nodig heeft om te compileren en geïnstalleerd te worden"
+      - "Dat jouw extensie automatisch een andere app installeert"
+      - "Dat twee apps dezelfde objecten delen"
+    juist: 0
+    uitleg: "Een dependency is een vereiste. Zonder die app (in de juiste minimale versie) kan je extensie niet compileren of installeren."
+---
+
+<FastTab title="Brug vanuit functioneel">
+
+Je kent het verschil tussen een add-on die je bij elke klant installeert (bijvoorbeeld een Belgische lokalisatie-app of een EDI-module van een ISV) en maatwerk dat je alleen voor één klant bouwt. Functioneel heet dat "standaardoplossing" versus "klantspecifiek". Technisch heet dat **AppSource-app** versus **Per-Tenant Extension**, of kortweg **PTE**.
+
+</FastTab>
+
+<FastTab title="Uitleg">
+
+### Per-Tenant Extension (PTE)
+
+- Gemaakt voor **één klant** (één tenant).
+- Object-ID's in de range **50000–99999**.
+- Geen validatie door Microsoft. Kwaliteit is de verantwoordelijkheid van de partner (en de analyzer **PerTenantExtensionCop**, module 9).
+- Installatie via **Extension Management** (upload van het `.app`-bestand), het admin center of een pipeline.
+
+### AppSource-app
+
+- Een **product** dat via de Microsoft-marktplaats AppSource verdeeld wordt, voor veel klanten.
+- De publisher krijgt van Microsoft een eigen **ID-range** en registreert een **affix** (prefix of suffix) zodat namen nooit botsen.
+- Microsoft valideert de app technisch voor publicatie (**AppSourceCop**).
+- Updates beheert de publisher, voor alle klanten tegelijk.
+
+### De lagen van Microsoft
+
+Ook Microsoft levert zijn code als apps:
+
+- **System Application**: technische bouwstenen zoals e-mail, telemetrie, environment-informatie en Entra-gebruikers.
+- **Business Foundation**: gedeelde zakelijke basisfuncties, zoals nummerreeksen (No. Series).
+- **Base Application**: alle standaardfunctionaliteit die je kent: verkoop, aankoop, financiën, voorraad, productie.
+- **Application**: een "paraplu-app" die de bovenstaande bundelt, zodat je er in je app.json met één regel van afhangt.
+
+### Dependencies
+
+Een extensie zegt in `app.json` van welke apps ze afhangt. Voor de apps van Microsoft schrijf je meestal geen lange lijst, maar alleen de properties `platform` en `application`: daarmee hang je af van de hele Application-bundel in een minimale versie. Hangt je extensie af van een andere app, bijvoorbeeld een AppSource-app of een eigen basisextensie, dan zet je die in de lijst `dependencies`, met id, naam, publisher en minimale versie.
+
+Een dependency werkt in één richting: jouw extensie kent de objecten van de andere app, maar niet omgekeerd.
+
+</FastTab>
+
+<FastTab title="Visueel">
+
+<Figure caption="Van platform tot jouw extensie: elke laag hangt af van de laag eronder">
+  <Dependencies />
+</Figure>
+
+</FastTab>
+
+<FastTab title="Codevoorbeeld">
+
+Een uittreksel uit de `app.json` van een PTE die afhangt van de standaard Application én van een eigen basisextensie "ALA Core" (een fictieve app van ons eigen team):
+
+<AnnotatedCode notes={[
+  "`platform` is de minimale versie van het BC-platform (de runtime-objecten). Bij een nieuwe major release van BC verhoog je dit getal.",
+  "`application` is de minimale versie van de Microsoft Application-bundel (Base App, System App, Business Foundation). `27.0.0.0` betekent: werkt vanaf BC 27 (2025 release wave 2).",
+  "`dependencies` is een lijst van andere apps. De `id` is de unieke GUID van die app, uit haar eigen app.json. Deze GUID hoort bij onze fictieve app ALA Core.",
+  "`version` is de **minimale** versie. Een hogere versie mag; een lagere geeft een fout bij het installeren.",
+]}>
+
+```json title="app.json (uittreksel)" mark=2,3,4,9
+{
+  "platform": "27.0.0.0",
+  "application": "27.0.0.0",
+  "dependencies": [
+    {
+      "id": "6f9c2a1e-3b7d-4c8e-9a5f-1d2e3c4b5a69",
+      "name": "ALA Core",
+      "publisher": "AL Academy",
+      "version": "1.2.0.0"
+    }
+  ],
+  "idRanges": [{ "from": 50100, "to": 50199 }]
+}
+```
+
+</AnnotatedCode>
+
+<Callout type="check">
+Welke `application`-versie je kiest, hangt af van de BC-versie van je sandbox en klant. Microsoft publiceert elke release een nieuwe versie; controleer de actuele versie in je sandbox via **Help & Support** in BC.
+</Callout>
+
+</FastTab>
+
+<FastTab title="Lees de code">
+
+<ReadCode vraag="Een klant draait BC 26. Waarom kan deze extensie daar niet geïnstalleerd worden?">
+
+```json
+{
+  "name": "ALA Delivery Planning",
+  "publisher": "AL Academy",
+  "version": "2.0.0.0",
+  "application": "27.0.0.0",
+  "idRanges": [{ "from": 50150, "to": 50169 }]
+}
+```
+
+<Answer>
+
+`"application": "27.0.0.0"` zegt dat de extensie minimaal Application-versie 27 nodig heeft. De klant zit op versie 26, dus de installatie faalt met een dependency-fout. Oplossingen: de klant updaten naar BC 27, of de extensie compileren tegen versie 26 (als ze geen functies van versie 27 gebruikt). Dit is een klassiek punt in een impactanalyse.
+
+</Answer>
+</ReadCode>
+
+</FastTab>
+
+<FastTab title="Mini-quiz">
+  <Quiz vragen={frontmatter.quiz} chapter={frontmatter.id} />
+</FastTab>
+
+<FastTab title="In je job">
+
+- **Maatwerk of app?** Bekijk eerst of een AppSource-app de vraag dekt. Een PTE bouwen is maatwerk dat jij of je partner moet onderhouden bij elke upgrade.
+- **Dependencies in een impactanalyse:** vraag bij elke extensie van welke apps ze afhangt. Een PTE die afhangt van een AppSource-app breekt mogelijk als die app een nieuwe versie uitbrengt.
+- **Volgorde van installeren:** de app waarvan je afhangt, moet eerst geïnstalleerd zijn. Bij het verwijderen is het omgekeerd: eerst jouw extensie, dan de onderliggende app.
+
+</FastTab>
+
+<FastTab title="Samenvatting">
+
+- Een **PTE** is maatwerk voor één tenant (ID's 50000–99999); een **AppSource-app** is een gevalideerd product voor veel klanten.
+- Microsoft levert **System Application**, **Business Foundation** en **Base Application**, gebundeld in **Application**.
+- **Dependencies** in app.json bepalen welke apps (en minimale versies) je extensie nodig heeft.
+
+<Termen ids={["pte", "appsource", "dependency", "base-app", "system-app"]} />
+
+</FastTab>
