@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+interface Props { caption: string }
+const { caption } = Astro.props;
+---
+<figure class="figure">
+  <div class="figure__canvas"><slot /></div>
+  <div class="figure__foot">
+    <figcaption>{caption}</figcaption>
+    <button type="button" class="btn btn--ghost" data-fullscreen aria-label="Diagram op volledig scherm">
+      <Icon name="expand" />
+    </button>
+  </div>
+</figure>

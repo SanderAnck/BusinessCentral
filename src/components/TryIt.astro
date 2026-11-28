@@ -1,0 +1,14 @@
+---
+// "Probeer het zelf": een opdracht voor later aan de laptop.
+// De knop zet de opdracht op de lijst "Voor achter de pc" (Profiel).
+import Icon from './Icon.astro';
+interface Props { id: string; titel: string }
+const { id, titel } = Astro.props;
+---
+<div class="tryit" data-tryit={id} data-titel={titel}>
+  <div class="tryit__head"><Icon name="laptop" /> Probeer het zelf: {titel}</div>
+  <div class="tryit__body"><slot /></div>
+  <button type="button" class="btn" data-tryit-add>
+    <Icon name="check" /> <span>Zet op "Voor achter de pc"</span>
+  </button>
+</div>

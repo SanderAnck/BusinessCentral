@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getChapters, chapterUrl, url } from '../data/chapters';
+import { modules } from '../data/modules';
+import { inlineMd } from '../data/inline-md';
+
+const chapters = await getChapters();
+const index = chapters.map((c) => ({ id: c.data.id, m: c.data.module, t: c.data.titel, u: chapterUrl(c.data.id) }));
+const byte = chapters.flatMap((c) =>
+  c.data.quiz.map((q) => ({ c: c.data.id, t: c.data.titel, u: chapterUrl(c.data.id), v: inlineMd(q.vraag), o: q.opties.map(inlineMd), j: q.juist, x: inlineMd(q.uitleg) })),
+);
+const available = modules.filter((m) => chapters.some((c) => c.data.module === m.nr));
+const planned = modules.reduce((s, m) => s + m.gepland, 0);
+---
+<Base title="AL Academy" nav="home" context="Role Center">
+  <section class="headline" aria-labelledby="greet">
+    <p class="headline__greet" id="greet">Welkom</p>
+    <p class="headline__title" id="continue-title">Leer AL in hoofdstukken van 5 minuten</p>
+    <div class="btn-row">
+      <a class="btn btn--primary" id="continue" href={chapterUrl(chapters[0].data.id)}><Icon name="play" /> <span>Start met hoofdstuk 0.1</span></a>
+      <a class="btn" href={url('modules/')}><Icon name="list" /> Alle modules</a>
+    </div>
+  </section>
+
+  <h2 class="cue-group__title">Activiteiten</h2>
+  <div class="cues">
+    <a class="cue" href={url('modules/')}><span class="cue__label">Hoofdstukken voltooid</span><span class="cue__value"><span id="cue-done">0</span><small>/{chapters.length}</small></span></a>
+    <a class="cue" href={url('modules/')} id="cue-mod-link"><span class="cue__label">Huidige module</span><span class="cue__value" id="cue-mod">0</span></a>
+    <a class="cue" href={url('profiel/#quiz')}><span class="cue__label">Quizscore</span><span class="cue__value"><span id="cue-quiz">–</span></span></a>
+    <a class="cue" href={url('profiel/')}><span class="cue__label">Streak (dagen)</span><span class="cue__value" id="cue-streak">0</span></a>
+  </div>
+  <div class="cues">
+    <a class="cue cue--alt" href={url('profiel/#todo')}><span class="cue__label">Voor achter de pc</span><span class="cue__value" id="cue-todo">0</span></a>
+    <a class="cue cue--alt" href={url('profiel/#bladwijzers')}><span class="cue__label">Bladwijzers</span><span class="cue__value" id="cue-bm">0</span></a>
+    <a class="cue cue--alt" href={url('woordenlijst/')}><span class="cue__label">Woordenlijst</span><span class="cue__value"><Icon name="book" size={28} /></span></a>
+    <a class="cue cue--alt" href={url('spiekbrief/')}><span class="cue__label">Spiekbrief</span><span class="cue__value"><Icon name="sheet" size={28} /></span></a>
+  </div>
+
+  <section class="card" aria-labelledby="byte-title">
+    <h2 class="card__title card__title--row" id="byte-title"><span>Daily byte</span><span class="small muted" id="byte-src"></span></h2>
+    <div id="byte"><p class="empty">De vraag van vandaag wordt geladen…</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="mods-title">
+    <h2 class="card__title card__title--row" id="mods-title"><span>Mijn modules</span><a class="small" href={url('modules/')}>Alles tonen</a></h2>
+    {available.map((m) => {
+      const n = chapters.filter((c) => c.data.module === m.nr).length;
+      return (
+        <a href={url(`modules/${m.nr}/`)} class="listpage__row" style="grid-template-columns:minmax(0,1fr) 72px;padding:0" data-mod={m.nr} data-total={n}>
+          <span class="listpage__title"><strong>{m.nr}. {m.titel}</strong><span class="progress" style="margin-top:6px"><span></span></span></span>
+          <span class="listpage__num small" style="text-align:right"><span data-count>0</span>/{n}</span>
+        </a>
+      );
+    })}
+    <p class="small muted" style="margin:10px 0 0">Fase 1 bevat {chapters.length} van de ongeveer {planned} geplande hoofdstukken. De andere modules volgen.</p>
+  </section>
+
+  <script id="home-data" type="application/json" set:html={JSON.stringify({ index, byte })} />
+</Base>
+
+<script>
+  import { load, currentStreak, today } from '../scripts/store';
+
+  const data = JSON.parse(document.getElementById('home-data')!.textContent!);
+  const index: { id: string; m: number; t: string; u: string }[] = data.index;
+  const s = load();
+
+  const h = new Date().getHours();
+  document.getElementById('greet')!.textContent = h < 12 ? 'Goeiemorgen' : h < 18 ? 'Goeiemiddag' : 'Goeienavond';
+
+  const done = index.filter((c) => s.completed[c.id]);
+  document.getElementById('cue-done')!.textContent = String(done.length);
+
+  // Verder leren: eerste niet-voltooide hoofdstuk na het laatst gelezene
+  const lastIdx = s.lastRead ? index.findIndex((c) => c.id === s.lastRead!.id) : -1;
+  let target = index.find((c) => !s.completed[c.id]) ?? index[0];
+  if (lastIdx >= 0) {
+    const last = index[lastIdx];
+    target = !s.completed[last.id] ? last : index.slice(lastIdx + 1).find((c) => !s.completed[c.id]) ?? target;
+  }
+  if (s.lastRead || done.length) {
+    const a = document.getElementById('continue') as HTMLAnchorElement;
+    a.href = target.u;
+    a.querySelector('span')!.textContent = 'Verder leren';
+    document.getElementById('continue-title')!.textContent = `${target.id} ${target.t}`;
+  }
+  document.getElementById('cue-mod')!.textContent = String(target.m);
+  (document.getElementById('cue-mod-link') as HTMLAnchorElement).href = target.u.replace(/hoofdstuk\/.*$/, `modules/${target.m}/`);
+
+  const q = Object.values(s.quiz);
+  if (q.length) {
+    const pct = Math.round((q.reduce((a, r) => a + r.score, 0) / q.reduce((a, r) => a + r.total, 0)) * 100);
+    document.getElementById('cue-quiz')!.innerHTML = `${pct}<small>%</small>`;
+  }
+  document.getElementById('cue-streak')!.textContent = String(currentStreak(s));
+  document.getElementById('cue-todo')!.textContent = String(s.todos.filter((t) => !t.done).length);
+  document.getElementById('cue-bm')!.textContent = String(s.bookmarks.length);
+
+  document.querySelectorAll<HTMLElement>('[data-mod]').forEach((row) => {
+    const m = Number(row.dataset.mod);
+    const total = Number(row.dataset.total);
+    const n = index.filter((c) => c.m === m && s.completed[c.id]).length;
+    row.querySelector('[data-count]')!.textContent = String(n);
+    (row.querySelector('.progress > span') as HTMLElement).style.width = `${(n / total) * 100}%`;
+  });
+
+  // Daily byte: elke dag dezelfde vraag, volgende dag een andere
+  const bytes = data.byte as { c: string; t: string; u: string; v: string; o: string[]; j: number; x: string }[];
+  const seed = today().split('-').reduce((a, n) => a * 31 + Number(n), 7);
+  const b = bytes[seed % bytes.length];
+  const box = document.getElementById('byte')!;
+  const src = document.getElementById('byte-src')!;
+  src.innerHTML = `<a href="${b.u}">uit ${b.c}</a>`;
+  box.innerHTML = `<p class="quiz__vraag">${b.v}</p><div class="quiz__opties">${b.o
+    .map((o, i) => `<button type="button" class="quiz__optie" data-i="${i}"><span class="quiz__letter" aria-hidden="true">${'ABCDE'[i]}</span><span>${o}</span></button>`)
+    .join('')}</div><div class="quiz__feedback" hidden aria-live="polite"></div>`;
+  box.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.quiz__optie');
+    if (!btn || btn.disabled) return;
+    const opts = box.querySelectorAll<HTMLButtonElement>('.quiz__optie');
+    opts.forEach((o, i) => {
+      o.disabled = true;
+      if (i === b.j) o.classList.add('is-correct');
+    });
+    const ok = Number(btn.dataset.i) === b.j;
+    if (!ok) btn.classList.add('is-wrong');
+    const fb = box.querySelector<HTMLElement>('.quiz__feedback')!;
+    fb.innerHTML = `<strong>${ok ? 'Juist!' : 'Niet helemaal.'}</strong>${b.x}`;
+    fb.hidden = false;
+  });
+</script>

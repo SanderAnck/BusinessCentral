@@ -1,0 +1,113 @@
+---
+// Nagebouwde VS Code-interface (HTML/CSS) met tikbare hotspots.
+// Geen screenshot: alles is eigen opmaak, in de stijl van het donkere VS Code-thema.
+const hotspots = [
+  { n: 1, id: 'cmd', title: 'Command Palette en zoekbalk', html: '<p>Bovenaan zit de zoekbalk. Met <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> (macOS: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) open je de <strong>Command Palette</strong>: hier start je elk commando, zoals <code>AL: Go!</code> of <code>AL: Download Symbols</code>. Met <kbd>Ctrl</kbd>+<kbd>P</kbd> spring je naar een bestand.</p>' },
+  { n: 2, id: 'act', title: 'Activity Bar', html: '<p>De smalle balk links. Elk icoon opent een ander zijpaneel: <strong>Explorer</strong> (bestanden), <strong>Search</strong> (zoeken in alle bestanden), <strong>Source Control</strong> (Git), <strong>Run and Debug</strong> en <strong>Extensions</strong>.</p>' },
+  { n: 3, id: 'exp', title: 'Explorer', html: '<p>De bestanden van je project. Een AL-project is gewoon een map: <code>app.json</code> beschrijft de app, <code>.vscode/launch.json</code> zegt naar welke sandbox je publiceert, <code>.alpackages</code> bevat de symbols, en je <code>.al</code>-bestanden zitten bij voorkeur in <code>src/</code>.</p>' },
+  { n: 4, id: 'edi', title: 'Editor', html: '<p>Hier schrijf en lees je code. Bovenaan staan tabs voor elk open bestand. Kleuren (syntax highlighting), suggesties (IntelliSense) en rode kronkellijnen (fouten) komen van de AL Language-extensie.</p>' },
+  { n: 5, id: 'pan', title: 'Panel: Problems, Output, Terminal', html: '<p>Onderaan. <strong>Problems</strong> toont alle compileerfouten en waarschuwingen, <strong>Output</strong> de logs van publiceren, <strong>Terminal</strong> een PowerShell- of shellvenster, en <strong>Debug Console</strong> gebruik je tijdens het debuggen. Openen en sluiten met <kbd>Ctrl</kbd>+<kbd>`</kbd>.</p>' },
+  { n: 6, id: 'sta', title: 'Status Bar', html: '<p>De gekleurde balk helemaal onderaan: de Git-branch, het aantal fouten en waarschuwingen, de taal van het bestand (<code>AL</code>) en de cursorpositie. Tijdens het debuggen verandert de kleur.</p>' },
+];
+const pos: Record<string, string> = {
+  cmd: 'top:1px;left:calc(50% + 40px);',
+  act: 'top:64px;left:6px;',
+  exp: 'top:40px;left:calc(36px + 22%);',
+  edi: 'top:40px;right:8px;',
+  pan: 'bottom:56px;right:8px;',
+  sta: 'bottom:-3px;left:calc(50% - 14px);',
+};
+---
+<div class="vsc" aria-label="Nagebouwde VS Code-interface met 6 tikbare uitlegpunten">
+  <div class="vsc__title"><span class="vsc__dots"><i></i><i></i><i></i></span><span class="vsc__search">ALA Loyalty</span></div>
+  <div class="vsc__body">
+    <div class="vsc__activity" aria-hidden="true">
+      <span class="is-on">▤</span><span>⌕</span><span>⑂</span><span>▷</span><span>⊞</span>
+    </div>
+    <div class="vsc__side" aria-hidden="true">
+      <div class="vsc__sidehead">EXPLORER</div>
+      <div class="vsc__tree">
+        <div class="b">▾ ALA LOYALTY</div>
+        <div class="i1">› .alpackages</div>
+        <div class="i1">▾ .vscode</div>
+        <div class="i2">launch.json</div>
+        <div class="i1">▾ src</div>
+        <div class="i2 sel">Cust.TableExt.al</div>
+        <div class="i2">Cust.PageExt.al</div>
+        <div class="i1">app.json</div>
+      </div>
+    </div>
+    <div class="vsc__main" aria-hidden="true">
+      <div class="vsc__tabs"><span class="is-on">Cust.TableExt.al ×</span><span>app.json</span></div>
+      <div class="vsc__code">
+        <div><b>1</b><span class="k">tableextension</span> <span class="n">50100</span> <span class="s">"ALA Customer"</span> <span class="k">extends</span> <span class="s">Customer</span></div>
+        <div><b>2</b>&#123;</div>
+        <div><b>3</b>&nbsp;&nbsp;<span class="k">fields</span></div>
+        <div><b>4</b>&nbsp;&nbsp;&#123;</div>
+        <div><b>5</b>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">field</span>(<span class="n">50100</span>; <span class="s">"ALA Loyalty Points"</span>; <span class="t">Integer</span>)</div>
+        <div><b>6</b>&nbsp;&nbsp;&nbsp;&nbsp;&#123;</div>
+        <div><b>7</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="p">Caption</span> = <span class="str">'Loyalty Points'</span>;</div>
+        <div><b>8</b>&nbsp;&nbsp;&nbsp;&nbsp;&#125;</div>
+      </div>
+      <div class="vsc__panel">
+        <div class="vsc__ptabs"><span>PROBLEMS</span><span>OUTPUT</span><span class="is-on">TERMINAL</span></div>
+        <div class="vsc__term">PS C:\dev\ala-loyalty&gt; <span class="cur"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="vsc__status" aria-hidden="true"><span>⑂ main</span><span>⊗ 0 ⚠ 0</span><span class="r">Ln 5, Col 9</span><span>AL</span></div>
+  {hotspots.map((h) => (
+    <button type="button" class="hotspot" style={pos[h.id]} data-target={`vsc-${h.id}`} data-title={`${h.n}. ${h.title}`} aria-expanded="false" aria-label={`${h.n}: ${h.title}`}>{h.n}</button>
+  ))}
+</div>
+{hotspots.map((h) => <template id={`vsc-${h.id}`} set:html={h.html} />)}
+<ol class="sr-only">
+  {hotspots.map((h) => <li><strong>{h.title}</strong>: <Fragment set:html={h.html} /></li>)}
+</ol>
+
+<style>
+  .vsc {
+    position: relative; margin: 0 0 6px; border-radius: 6px; overflow: visible;
+    background: #1e1e1e; color: #ccc; font: 11px/1.45 var(--font); box-shadow: var(--shadow-8);
+    border: 1px solid #3c3c3c; user-select: none;
+  }
+  .vsc__title { display: flex; align-items: center; height: 30px; padding: 0 8px; background: #323233; border-radius: 6px 6px 0 0; }
+  .vsc__dots { display: flex; gap: 4px; }
+  .vsc__dots i { width: 8px; height: 8px; border-radius: 50%; background: #5a5a5a; }
+  .vsc__search { margin: 0 auto; width: 52%; height: 20px; border-radius: 5px; background: #3c3c3c; border: 1px solid #4a4a4a; display: grid; place-items: center; color: #bbb; font-size: 10px; }
+  .vsc__body { display: flex; height: 250px; }
+  .vsc__activity { width: 36px; flex: none; background: #333; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 8px; font-size: 15px; color: #858585; }
+  .vsc__activity .is-on { color: #fff; border-left: 2px solid #fff; width: 100%; text-align: center; }
+  .vsc__side { width: 30%; min-width: 96px; flex: none; background: #252526; overflow: hidden; }
+  .vsc__sidehead { padding: 6px 10px; font-size: 9px; letter-spacing: 0.05em; color: #bbb; }
+  .vsc__tree div { padding: 1px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
+  .vsc__tree .b { font-weight: 700; font-size: 9.5px; }
+  .vsc__tree .i1 { padding-left: 14px; }
+  .vsc__tree .i2 { padding-left: 26px; }
+  .vsc__tree .sel { background: #37373d; color: #fff; }
+  .vsc__main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .vsc__tabs { display: flex; background: #252526; height: 26px; overflow: hidden; }
+  .vsc__tabs span { padding: 5px 10px; white-space: nowrap; color: #969696; font-size: 10.5px; border-right: 1px solid #252526; background: #2d2d2d; }
+  .vsc__tabs .is-on { background: #1e1e1e; color: #fff; }
+  .vsc__code { flex: 1; padding: 6px 0; font: 10px/1.6 var(--font-mono); overflow: hidden; white-space: nowrap; }
+  .vsc__code b { display: inline-block; width: 22px; padding-right: 8px; text-align: right; color: #6e7681; font-weight: 400; }
+  .vsc__code .k { color: #569cd6; } .vsc__code .n { color: #b5cea8; } .vsc__code .s { color: #9cdcfe; }
+  .vsc__code .t { color: #4ec9b0; } .vsc__code .p { color: #9cdcfe; } .vsc__code .str { color: #ce9178; }
+  .vsc__panel { height: 70px; border-top: 1px solid #3c3c3c; }
+  .vsc__ptabs { display: flex; gap: 12px; padding: 4px 10px; font-size: 9px; color: #969696; }
+  .vsc__ptabs .is-on { color: #fff; border-bottom: 1px solid #fff; }
+  .vsc__term { padding: 4px 10px; font: 10px var(--font-mono); color: #ccc; white-space: nowrap; overflow: hidden; }
+  .vsc__term .cur { display: inline-block; width: 6px; height: 11px; background: #ccc; vertical-align: -2px; }
+  .vsc__status { display: flex; gap: 10px; height: 22px; align-items: center; padding: 0 8px; background: #007acc; color: #fff; font-size: 10px; border-radius: 0 0 6px 6px; white-space: nowrap; overflow: hidden; }
+  .vsc__status .r { margin-left: auto; }
+  .hotspot {
+    position: absolute; z-index: 2; width: 28px; height: 28px; margin: 0; padding: 0; border-radius: 50%;
+    border: 2px solid #fff; background: var(--accent); color: var(--accent-contrast); font: 700 13px/1 var(--font);
+    cursor: pointer; box-shadow: 0 0 0 3px rgba(0, 128, 122, 0.35); animation: pulse 2.4s infinite;
+  }
+  .hotspot::after { content: ''; position: absolute; inset: -9px; }
+  .hotspot[aria-expanded='true'] { background: #fff; color: #00807a; animation: none; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(0, 128, 122, 0.35); } 50% { box-shadow: 0 0 0 7px rgba(0, 128, 122, 0.08); } }
+  @media (prefers-reduced-motion: reduce) { .hotspot { animation: none; } }
+  @media (min-width: 600px) { .vsc { font-size: 12px; } .vsc__body { height: 300px; } .vsc__code { font-size: 12px; } }
+</style>

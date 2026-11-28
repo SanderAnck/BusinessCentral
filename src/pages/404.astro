@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../data/chapters';
+---
+<Base title="Niet gevonden">
+  <div class="card"><h1>Pagina niet gevonden</h1><p>Deze pagina bestaat niet (meer), of je bent offline en ze zat nog niet in de cache.</p><a class="btn btn--primary" href={url()}>Naar het Role Center</a></div>
+</Base>

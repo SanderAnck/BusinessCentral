@@ -1,0 +1,77 @@
+---
+// Mini-quiz: de vragen komen uit de frontmatter (`quiz:`) van het hoofdstuk.
+import { inlineMd } from '../data/inline-md';
+interface Vraag { vraag: string; opties: string[]; juist: number; uitleg: string }
+interface Props { vragen: Vraag[]; chapter: string }
+const { vragen, chapter } = Astro.props;
+const letters = 'ABCDE';
+---
+<div class="quiz" data-quiz={chapter} data-total={vragen.length}>
+  {vragen.map((v, qi) => (
+    <div class="quiz__q" data-juist={v.juist}>
+      <p class="quiz__vraag" id={`q-${chapter}-${qi}`}>{qi + 1}. <span set:html={inlineMd(v.vraag)} /></p>
+      <div class="quiz__opties" role="group" aria-labelledby={`q-${chapter}-${qi}`}>
+        {v.opties.map((o, oi) => (
+          <button type="button" class="quiz__optie" data-optie={oi}>
+            <span class="quiz__letter" aria-hidden="true">{letters[oi]}</span>
+            <span set:html={inlineMd(o)} />
+          </button>
+        ))}
+      </div>
+      <div class="quiz__feedback" hidden aria-live="polite">
+        <strong></strong>
+        <span set:html={inlineMd(v.uitleg)} />
+      </div>
+    </div>
+  ))}
+  <p class="quiz__score" hidden aria-live="polite"></p>
+  <button type="button" class="btn quiz__reset" hidden>Opnieuw proberen</button>
+</div>
+<script>
+  import { update } from '../scripts/store';
+  document.querySelectorAll<HTMLElement>('.quiz').forEach((quiz) => {
+    const total = Number(quiz.dataset.total);
+    const chapter = quiz.dataset.quiz!;
+    let goed = 0;
+    let beantwoord = 0;
+    const score = quiz.querySelector<HTMLElement>('.quiz__score')!;
+    const reset = quiz.querySelector<HTMLButtonElement>('.quiz__reset')!;
+    quiz.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.quiz__optie');
+      if (!btn || btn.disabled) return;
+      const q = btn.closest<HTMLElement>('.quiz__q')!;
+      const juist = Number(q.dataset.juist);
+      const gekozen = Number(btn.dataset.optie);
+      const opties = q.querySelectorAll<HTMLButtonElement>('.quiz__optie');
+      opties.forEach((o, i) => {
+        o.disabled = true;
+        if (i === juist) o.classList.add('is-correct');
+      });
+      const ok = gekozen === juist;
+      if (!ok) btn.classList.add('is-wrong');
+      const fb = q.querySelector<HTMLElement>('.quiz__feedback')!;
+      fb.querySelector('strong')!.textContent = ok ? 'Juist!' : 'Niet helemaal.';
+      fb.hidden = false;
+      beantwoord++;
+      if (ok) goed++;
+      if (beantwoord === total) {
+        score.textContent = `Score: ${goed} op ${total}.`;
+        score.hidden = false;
+        reset.hidden = false;
+        update((s) => (s.quiz[chapter] = { score: goed, total, at: new Date().toISOString() }));
+      }
+    });
+    reset.addEventListener('click', () => {
+      goed = 0;
+      beantwoord = 0;
+      quiz.querySelectorAll<HTMLButtonElement>('.quiz__optie').forEach((o) => {
+        o.disabled = false;
+        o.classList.remove('is-correct', 'is-wrong');
+      });
+      quiz.querySelectorAll<HTMLElement>('.quiz__feedback').forEach((f) => (f.hidden = true));
+      score.hidden = true;
+      reset.hidden = true;
+      quiz.querySelector<HTMLButtonElement>('.quiz__optie')?.focus();
+    });
+  });
+</script>

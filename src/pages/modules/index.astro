@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getChapters, url } from '../../data/chapters';
+import { modules } from '../../data/modules';
+const chapters = await getChapters();
+---
+<Base title="Modules" nav="modules" context="Modules">
+  <div class="page-title">
+    <h1>Modules</h1>
+    <p>Kies een module. Elke module is een reeks hoofdstukken van ongeveer 5 minuten.</p>
+  </div>
+  <div class="listpage" role="table" aria-label="Modules">
+    <div class="listpage__head" role="row">
+      <span role="columnheader">Module</span><span role="columnheader">Hfdst.</span><span role="columnheader">Status</span>
+    </div>
+    {modules.map((m) => {
+      const ids = chapters.filter((c) => c.data.module === m.nr).map((c) => c.data.id);
+      const open = ids.length > 0;
+      return open ? (
+        <a class="listpage__row" role="row" href={url(`modules/${m.nr}/`)} data-ids={ids.join(',')}>
+          <span class="listpage__title" role="cell"><strong>{m.nr}. {m.titel}</strong><span>{m.beschrijving}</span></span>
+          <span class="listpage__num" role="cell">{ids.length}</span>
+          <span role="cell"><span class="status" data-status>Nieuw</span></span>
+        </a>
+      ) : (
+        <div class="listpage__row listpage__row--disabled" role="row">
+          <span class="listpage__title" role="cell"><strong>{m.nr}. {m.titel}</strong><span>{m.beschrijving}</span></span>
+          <span class="listpage__num" role="cell">{m.gepland}</span>
+          <span role="cell"><span class="status status--soon">Fase {m.fase}</span></span>
+        </div>
+      );
+    })}
+  </div>
+</Base>
+<script>
+  import { load } from '../../scripts/store';
+  const s = load();
+  document.querySelectorAll<HTMLElement>('[data-ids]').forEach((row) => {
+    const ids = row.dataset.ids!.split(',');
+    const n = ids.filter((id) => s.completed[id]).length;
+    const el = row.querySelector<HTMLElement>('[data-status]')!;
+    if (n === ids.length) { el.textContent = 'Voltooid'; el.className = 'status status--done'; }
+    else if (n > 0 || ids.some((id) => s.lastRead?.id === id)) { el.textContent = `${n}/${ids.length}`; el.className = 'status status--busy'; }
+  });
+</script>

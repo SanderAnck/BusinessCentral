@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { getChapters, chapterUrl, url, type Chapter } from '../../data/chapters';
+import { modules, type ModuleInfo } from '../../data/modules';
+
+export async function getStaticPaths() {
+  const chapters = await getChapters();
+  return modules
+    .filter((m) => chapters.some((c) => c.data.module === m.nr))
+    .map((m) => ({ params: { nr: String(m.nr) }, props: { mod: m, items: chapters.filter((c) => c.data.module === m.nr) } }));
+}
+interface Props { mod: ModuleInfo; items: Chapter[] }
+const { mod, items } = Astro.props;
+const totaal = items.reduce((s, c) => s + c.data.duur, 0);
+---
+<Base title={`Module ${mod.nr}: ${mod.titel}`} nav="modules" context={`Module ${mod.nr}`}>
+  <div class="page-title">
+    <p class="small"><a href={url('modules/')}>Modules</a> › Module {mod.nr}</p>
+    <h1>{mod.titel}</h1>
+    <p>{mod.beschrijving} {items.length} hoofdstukken, samen ongeveer {totaal} minuten.</p>
+  </div>
+  <div class="card" style="padding:12px 16px">
+    <div class="card__title card__title--row" style="margin-bottom:6px"><span>Voortgang</span><span class="small muted"><span id="mod-n">0</span>/{items.length} voltooid</span></div>
+    <div class="progress"><span id="mod-bar"></span></div>
+  </div>
+  <div class="listpage" role="table" aria-label={`Hoofdstukken van module ${mod.nr}`}>
+    <div class="listpage__head" role="row">
+      <span role="columnheader">Titel</span><span role="columnheader">Duur</span><span role="columnheader">Status</span>
+    </div>
+    {items.map((c) => (
+      <a class="listpage__row" role="row" href={chapterUrl(c.data.id)} data-id={c.data.id}>
+        <span class="listpage__title" role="cell"><strong>{c.data.id} {c.data.titel}</strong><span>{c.data.leerdoelen[0]}</span></span>
+        <span class="listpage__num" role="cell">{c.data.duur} min</span>
+        <span role="cell"><span class="status" data-status>Nieuw</span></span>
+      </a>
+    ))}
+  </div>
+  {mod.nr > 0 && <a class="btn" href={url(`modules/${mod.nr - 1}/`)}><Icon name="left" /> Vorige module</a>}
+</Base>
+<script>
+  import { load } from '../../scripts/store';
+  const s = load();
+  const rows = document.querySelectorAll<HTMLElement>('[data-id]');
+  let n = 0;
+  rows.forEach((row) => {
+    const id = row.dataset.id!;
+    const el = row.querySelector<HTMLElement>('[data-status]')!;
+    if (s.completed[id]) { el.textContent = 'Voltooid'; el.className = 'status status--done'; n++; }
+    else if (s.lastRead?.id === id) { el.textContent = 'Bezig'; el.className = 'status status--busy'; }
+  });
+  document.getElementById('mod-n')!.textContent = String(n);
+  document.getElementById('mod-bar')!.style.width = `${(n / rows.length) * 100}%`;
+</script>

@@ -1,0 +1,48 @@
+---
+import Arrow from './Arrow.astro';
+---
+<svg viewBox="0 0 360 400" role="img" aria-labelledby="fam-t fam-d">
+  <title id="fam-t">Objectfamilie rond Customer</title>
+  <desc id="fam-d">In het midden de tabel Customer (18). Daarrond: de pagina's Customer Card (21) en Customer List (22), de API-pagina APIV2 - Customers, de posten in Cust. Ledger Entry (21), en een TableExtension en PageExtension van jouw extensie.</desc>
+  <Arrow id="fam-arr" />
+  <!-- Midden -->
+  <rect x="110" y="168" width="140" height="58" rx="6" class="dia-box--4" />
+  <text x="180" y="192" text-anchor="middle" class="dia-text--bold">table 18</text>
+  <text x="180" y="211" text-anchor="middle" class="dia-text">Customer</text>
+
+  <!-- Pages boven -->
+  <rect x="8" y="24" width="108" height="56" rx="4" class="dia-box--2" />
+  <text x="62" y="46" text-anchor="middle" class="dia-text--bold">page 21</text>
+  <text x="62" y="64" text-anchor="middle" class="dia-text">Customer Card</text>
+  <rect x="126" y="24" width="108" height="56" rx="4" class="dia-box--2" />
+  <text x="180" y="46" text-anchor="middle" class="dia-text--bold">page 22</text>
+  <text x="180" y="64" text-anchor="middle" class="dia-text">Customer List</text>
+  <rect x="244" y="24" width="108" height="56" rx="4" class="dia-box--2" />
+  <text x="298" y="46" text-anchor="middle" class="dia-text--bold">API page</text>
+  <text x="298" y="64" text-anchor="middle" class="dia-text">APIV2 - Customers</text>
+  <text x="180" y="14" text-anchor="middle" class="dia-text--muted">PageType = Card · List · API</text>
+  <path d="M62 84 140 164" class="dia-line" marker-end="url(#fam-arr)" />
+  <path d="M180 84v80" class="dia-line" marker-end="url(#fam-arr)" />
+  <path d="M298 84 220 164" class="dia-line" marker-end="url(#fam-arr)" />
+  <text x="188" y="130" class="dia-text--muted">SourceTable</text>
+
+  <!-- Posten -->
+  <rect x="8" y="276" width="140" height="56" rx="4" class="dia-box--3" />
+  <text x="78" y="298" text-anchor="middle" class="dia-text--bold">table 21</text>
+  <text x="78" y="316" text-anchor="middle" class="dia-text">Cust. Ledger Entry</text>
+  <path d="M138 272 160 230" class="dia-line dia-line--dash" marker-end="url(#fam-arr)" />
+  <text x="22" y="350" class="dia-text--muted">Postenoverzicht: "Customer No."</text>
+  <text x="22" y="364" class="dia-text--muted">verwijst naar Customer</text>
+
+  <!-- Jouw extensie -->
+  <rect x="200" y="262" width="152" height="124" rx="6" class="dia-box--1" />
+  <text x="276" y="282" text-anchor="middle" class="dia-text--bold">Jouw extensie</text>
+  <rect x="212" y="292" width="128" height="38" rx="3" class="dia-box" />
+  <text x="276" y="309" text-anchor="middle" class="dia-text">tableextension</text>
+  <text x="276" y="323" text-anchor="middle" class="dia-text--muted">nieuw veld op Customer</text>
+  <rect x="212" y="338" width="128" height="38" rx="3" class="dia-box" />
+  <text x="276" y="355" text-anchor="middle" class="dia-text">pageextension</text>
+  <text x="276" y="369" text-anchor="middle" class="dia-text--muted">veld op Customer Card</text>
+  <path d="M230 258 205 230" class="dia-line" marker-end="url(#fam-arr)" />
+  <text x="236" y="248" class="dia-text--muted">extends</text>
+</svg>

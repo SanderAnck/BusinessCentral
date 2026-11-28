@@ -1,0 +1,217 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import FastTab from '../../components/FastTab.astro';
+import { getChapters, slugOf, chapterUrl, url, type Chapter } from '../../data/chapters';
+import { getModule } from '../../data/modules';
+import { mdxComponents } from '../../components/mdx';
+
+export async function getStaticPaths() {
+  const all = await getChapters();
+  return all.map((entry, i) => ({
+    params: { slug: slugOf(entry.data.id) },
+    props: { entry, prev: all[i - 1] ?? null, next: all[i + 1] ?? null },
+  }));
+}
+
+interface Props { entry: Chapter; prev: Chapter | null; next: Chapter | null }
+const { entry, prev, next } = Astro.props;
+const d = entry.data;
+const mod = getModule(d.module);
+const { Content } = await render(entry);
+const niveauLabel = { basis: 'Basis', gemiddeld: 'Gemiddeld', gevorderd: 'Gevorderd' }[d.niveau];
+---
+<Base title={`${d.id} ${d.titel}`} description={d.leerdoelen[0]} context={`Module ${d.module} · ${mod.kort}`} nav="modules">
+  <div slot="top" class="readbar" aria-hidden="true"><span id="readbar"></span></div>
+
+  <div class="actionbar" role="toolbar" aria-label="Acties voor dit hoofdstuk">
+    <a class="actionbar__btn" href={prev ? chapterUrl(prev.data.id) : '#'} aria-disabled={prev ? undefined : 'true'} id="act-prev" rel="prev">
+      <Icon name="left" /><span>Vorige</span>
+    </a>
+    <a class="actionbar__btn" href={next ? chapterUrl(next.data.id) : url('modules/')} id="act-next" rel="next">
+      <Icon name="right" /><span>{next ? 'Volgende' : 'Modules'}</span>
+    </a>
+    <button class="actionbar__btn" type="button" id="act-done" aria-pressed="false">
+      <Icon name="checkcircle" /><span data-label>Voltooid</span>
+    </button>
+    <a class="actionbar__btn" href="#mini-quiz" id="act-quiz">
+      <Icon name="quiz" /><span>Quiz</span>
+    </a>
+    <button class="actionbar__btn" type="button" id="act-bookmark" aria-pressed="false">
+      <Icon name="bookmark" /><span>Bewaar</span>
+    </button>
+  </div>
+
+  <article id="chapter" data-id={d.id} data-titel={d.titel} data-prev={prev ? chapterUrl(prev.data.id) : ''} data-next={next ? chapterUrl(next.data.id) : ''}>
+    <header class="cardhead">
+      <p class="cardhead__eyebrow"><a href={url(`modules/${d.module}/`)}>Module {d.module}: {mod.titel}</a></p>
+      <h1><span class="muted">{d.id}</span> {d.titel}</h1>
+      <div class="meta">
+        <span class="chip chip--accent">{d.duur} min</span>
+        <span class="chip">{niveauLabel}</span>
+        {d.tags.map((t) => <span class="chip">{t}</span>)}
+      </div>
+    </header>
+
+    <div class="fasttab-tools no-print">
+      <button type="button" class="linkbtn" id="tabs-collapse">Alles inklappen</button>
+      <button type="button" class="linkbtn" id="tabs-expand">Alles openklappen</button>
+    </div>
+
+    <FastTab title="Leerdoel" hint={d.leerdoelen[0]}>
+      <p>Na dit hoofdstuk kan je:</p>
+      <ul>{d.leerdoelen.map((l) => <li>{l}</li>)}</ul>
+    </FastTab>
+
+    <Content components={mdxComponents} />
+
+    <FastTab title="Bronnen" open={false} hint="Microsoft Learn">
+      <ul>
+        {d.bronnen.map((b) => <li><a href={b.url} target="_blank" rel="noopener">{b.titel}</a></li>)}
+      </ul>
+    </FastTab>
+
+    <FastTab title="Mijn notities" open={false} id="notities">
+      <label class="sr-only" for="note">Notitie bij dit hoofdstuk</label>
+      <textarea id="note" placeholder="Schrijf hier je eigen notities. Ze worden automatisch lokaal bewaard."></textarea>
+      <p class="small muted" id="note-status" aria-live="polite" style="margin-top:4px"></p>
+    </FastTab>
+
+    <div class="btn-row" style="margin-top:16px">
+      <button type="button" class="btn btn--primary" id="done-bottom">
+        <Icon name="checkcircle" /><span data-label>Markeer als voltooid</span>
+      </button>
+      {next && <a class="btn" href={chapterUrl(next.data.id)}>Volgende: {next.data.id} {next.data.titel}<Icon name="right" /></a>}
+    </div>
+    <p class="small muted no-print" style="margin-top:12px">Tip: swipe naar links of rechts om naar het volgende of vorige hoofdstuk te gaan.</p>
+  </article>
+</Base>
+
+<script>
+  import { load, update, touchStreak, toast } from '../../scripts/store';
+
+  const article = document.getElementById('chapter')!;
+  const id = article.dataset.id!;
+
+  // Laatst gelezen + streak
+  update((s) => {
+    s.lastRead = { id, at: new Date().toISOString() };
+    touchStreak(s);
+  });
+
+  // Leesvoortgangsbalk
+  const bar = document.getElementById('readbar')!;
+  const onScroll = () => {
+    const rect = article.getBoundingClientRect();
+    const total = rect.height - window.innerHeight + 120;
+    const pct = total > 0 ? Math.min(100, Math.max(0, ((-rect.top + 60) / total) * 100)) : 100;
+    bar.style.width = pct + '%';
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+
+  // Voltooid
+  const doneBtns = [document.getElementById('act-done')!, document.getElementById('done-bottom')!];
+  const renderDone = () => {
+    const done = Boolean(load().completed[id]);
+    doneBtns.forEach((b, i) => {
+      b.setAttribute('aria-pressed', String(done));
+      b.querySelector('[data-label]')!.textContent = done ? 'Voltooid ✓' : i === 0 ? 'Voltooid' : 'Markeer als voltooid';
+    });
+  };
+  doneBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      const s = update((st) => {
+        if (st.completed[id]) delete st.completed[id];
+        else {
+          st.completed[id] = new Date().toISOString();
+          touchStreak(st);
+        }
+      });
+      renderDone();
+      toast(s.completed[id] ? 'Hoofdstuk voltooid. Goed bezig!' : 'Markering verwijderd');
+    }),
+  );
+  renderDone();
+
+  // Bladwijzer
+  const bm = document.getElementById('act-bookmark')!;
+  const renderBm = () => bm.setAttribute('aria-pressed', String(load().bookmarks.includes(id)));
+  bm.addEventListener('click', () => {
+    const s = update((st) => {
+      st.bookmarks = st.bookmarks.includes(id) ? st.bookmarks.filter((x) => x !== id) : [...st.bookmarks, id];
+    });
+    renderBm();
+    toast(s.bookmarks.includes(id) ? 'Bladwijzer toegevoegd' : 'Bladwijzer verwijderd');
+  });
+  renderBm();
+
+  // Quiz-knop: FastTab openen en ernaartoe scrollen
+  document.getElementById('act-quiz')!.addEventListener('click', (e) => {
+    const tab = document.getElementById('mini-quiz') as HTMLDetailsElement | null;
+    if (!tab) return;
+    e.preventDefault();
+    tab.open = true;
+    tab.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Alles in- of uitklappen
+  const tabs = () => document.querySelectorAll<HTMLDetailsElement>('details.fasttab');
+  document.getElementById('tabs-collapse')!.addEventListener('click', () => tabs().forEach((t) => (t.open = false)));
+  document.getElementById('tabs-expand')!.addEventListener('click', () => tabs().forEach((t) => (t.open = true)));
+
+  // Notities (autosave)
+  const note = document.getElementById('note') as HTMLTextAreaElement;
+  const status = document.getElementById('note-status')!;
+  note.value = load().notes[id]?.text ?? '';
+  if (note.value) (document.getElementById('notities') as HTMLDetailsElement).open = true;
+  let timer: ReturnType<typeof setTimeout>;
+  note.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      update((s) => {
+        if (note.value.trim()) s.notes[id] = { text: note.value, updated: new Date().toISOString() };
+        else delete s.notes[id];
+      });
+      status.textContent = 'Bewaard';
+    }, 400);
+  });
+
+  // "Probeer het zelf" naar de to-do-lijst
+  document.querySelectorAll<HTMLElement>('[data-tryit]').forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>('[data-tryit-add]')!;
+    const tid = box.dataset.tryit!;
+    const render = () => {
+      const has = load().todos.some((t) => t.id === tid);
+      btn.querySelector('span')!.textContent = has ? 'Staat op je lijst ✓' : 'Zet op "Voor achter de pc"';
+      btn.disabled = has;
+    };
+    btn.addEventListener('click', () => {
+      const text = `${box.dataset.titel}: ${box.querySelector('.tryit__body')!.textContent!.trim().replace(/\s+/g, ' ')}`;
+      update((s) => {
+        if (!s.todos.some((t) => t.id === tid)) s.todos.push({ id: tid, chapter: id, text, done: false, added: new Date().toISOString() });
+      });
+      render();
+      toast('Toegevoegd aan "Voor achter de pc"');
+    });
+    render();
+  });
+
+  // Swipe tussen hoofdstukken
+  let sx = 0, sy = 0, st = 0, ok = false;
+  article.addEventListener('touchstart', (e) => {
+    const t = e.target as HTMLElement;
+    ok = !t.closest('pre, .figure, .vsc, table, textarea, .quiz, .bcm') && e.touches.length === 1;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+  }, { passive: true });
+  article.addEventListener('touchend', (e) => {
+    if (!ok) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 90 || Math.abs(dx) < Math.abs(dy) * 2.5 || Date.now() - st > 600) return;
+    const target = dx < 0 ? article.dataset.next : article.dataset.prev;
+    if (target) location.href = target;
+  }, { passive: true });
+</script>

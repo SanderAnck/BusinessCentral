@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import { url } from '../data/chapters';
+
+interface Props {
+  title: string;
+  description?: string;
+  context?: string;
+  nav?: 'home' | 'modules' | 'zoeken' | 'spiekbrief' | 'profiel' | null;
+}
+const { title, description = 'Leer AL-development voor Business Central, in hoofdstukken van 5 minuten.', context, nav = null } = Astro.props;
+const base = url();
+const fullTitle = title === 'AL Academy' ? title : `${title} · AL Academy`;
+const navItems = [
+  { key: 'home', label: 'Home', href: url(), icon: 'home' },
+  { key: 'modules', label: 'Modules', href: url('modules/'), icon: 'list' },
+  { key: 'zoeken', label: 'Zoeken', href: url('zoeken/'), icon: 'search' },
+  { key: 'spiekbrief', label: 'Spiekbrief', href: url('spiekbrief/'), icon: 'sheet' },
+  { key: 'profiel', label: 'Profiel', href: url('profiel/'), icon: 'user' },
+];
+---
+<!doctype html>
+<html lang="nl-BE" data-base={base} data-font="m">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1f1f1f" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="manifest" href={`${base}manifest.webmanifest`} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${base}icons/apple-touch-icon.png`} />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="AL Academy" />
+    <script is:inline>
+      // Thema en lettergrootte meteen toepassen, zonder flits.
+      try {
+        var s = JSON.parse(localStorage.getItem('ala:v1') || '{}').settings || {};
+        if (s.theme === 'light' || s.theme === 'dark') document.documentElement.setAttribute('data-theme', s.theme);
+        if (s.font) document.documentElement.setAttribute('data-font', s.font);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Naar de inhoud</a>
+    <header class="appbar">
+      <a class="appbar__brand" href={base}>
+        <Logo class="appbar__logo" />
+        <span>AL Academy</span>
+      </a>
+      {context && <span class="appbar__sep" aria-hidden="true"></span>}
+      {context && <span class="appbar__context">{context}</span>}
+      <button id="theme-toggle" class="appbar__btn" type="button" aria-label="Wissel licht en donker thema">
+        <span data-theme-icon="moon"><Icon name="moon" /></span>
+        <span data-theme-icon="sun" hidden><Icon name="sun" /></span>
+      </button>
+    </header>
+    <slot name="top" />
+    <main id="main" class="main">
+      <slot />
+    </main>
+    <nav class="bottomnav" aria-label="Hoofdnavigatie">
+      {navItems.map((item) => (
+        <a href={item.href} aria-current={nav === item.key ? 'page' : undefined}>
+          <Icon name={item.icon} />
+          <span>{item.label}</span>
+        </a>
+      ))}
+    </nav>
+    <div id="sheet" class="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" hidden>
+      <div class="sheet__grip" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <p class="sheet__title" id="sheet-title"></p>
+        <button class="sheet__close" type="button" aria-label="Sluiten">×</button>
+      </div>
+      <div class="sheet__body"></div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>

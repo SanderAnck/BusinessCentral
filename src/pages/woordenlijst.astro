@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { glossary } from '../data/glossary';
+const sorted = [...glossary].sort((a, b) => a.term.localeCompare(b.term, 'nl'));
+---
+<Base title="Woordenlijst" nav="spiekbrief" context="Woordenlijst">
+  <div class="page-title"><h1>Woordenlijst</h1><p>Functioneel ↔ Technisch: wat je als consultant kent, en hoe het in AL heet.</p></div>
+  <div class="card">
+    <dl class="glossary">
+      {sorted.map((g) => (
+        <>
+          <dt id={g.id}>{g.term}</dt>
+          <dd><span class="muted">Functioneel:</span> {g.functioneel} · <span class="muted">Technisch:</span> <span class="glossary__tech">{g.technisch}</span></dd>
+          <dd>{g.uitleg} <span class="small muted">(module {g.module})</span></dd>
+        </>
+      ))}
+    </dl>
+  </div>
+</Base>

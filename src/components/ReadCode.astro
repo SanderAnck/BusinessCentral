@@ -1,0 +1,8 @@
+---
+interface Props { vraag: string }
+const { vraag } = Astro.props;
+---
+<div class="readcode">
+  <p class="readcode__q">{vraag}</p>
+  <slot />
+</div>

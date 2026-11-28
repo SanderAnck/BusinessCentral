@@ -1,0 +1,15 @@
+---
+import { glossary } from '../data/glossary';
+import { url } from '../data/chapters';
+interface Props { ids: string[] }
+const { ids } = Astro.props;
+const items = ids.map((id) => {
+  const t = glossary.find((g) => g.id === id);
+  if (!t) throw new Error(`Onbekende term in <Termen>: "${id}". Voeg ze toe aan src/data/glossary.ts.`);
+  return t;
+});
+---
+<p style="margin-bottom:6px"><strong>Termen om te onthouden</strong></p>
+<ul class="terms">
+  {items.map((t) => <li><a href={url(`woordenlijst/#${t.id}`)}>{t.term}</a></li>)}
+</ul>

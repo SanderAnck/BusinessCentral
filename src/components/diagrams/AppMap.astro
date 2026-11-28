@@ -1,0 +1,57 @@
+---
+import Arrow from './Arrow.astro';
+---
+<svg viewBox="0 0 360 300" role="img" aria-labelledby="map-t map-d">
+  <title id="map-t">Hoe de app is opgebouwd</title>
+  <desc id="map-d">Home is een Role Center met cues. Via Modules kom je in een List page met hoofdstukken. Een hoofdstuk is een Card page met FastTabs en een action bar.</desc>
+  <Arrow id="map-arr" />
+  <!-- Role Center -->
+  <rect x="8" y="10" width="110" height="140" rx="6" class="dia-box" />
+  <text x="63" y="30" text-anchor="middle" class="dia-text--bold">Home</text>
+  <text x="63" y="45" text-anchor="middle" class="dia-text--muted">Role Center</text>
+  <rect x="18" y="56" width="42" height="36" rx="2" class="dia-fill--1" />
+  <rect x="66" y="56" width="42" height="36" rx="2" class="dia-fill--1" />
+  <rect x="18" y="98" width="42" height="36" rx="2" class="dia-fill--1" />
+  <rect x="66" y="98" width="42" height="36" rx="2" class="dia-fill--1" />
+  <text x="54" y="86" text-anchor="end" class="dia-text--white">3</text>
+  <text x="102" y="86" text-anchor="end" class="dia-text--white">1</text>
+  <text x="54" y="128" text-anchor="end" class="dia-text--white">80</text>
+  <text x="102" y="128" text-anchor="end" class="dia-text--white">5</text>
+
+  <!-- List -->
+  <path d="M122 80h18" class="dia-line" marker-end="url(#map-arr)" />
+  <rect x="144" y="10" width="100" height="140" rx="6" class="dia-box" />
+  <text x="194" y="30" text-anchor="middle" class="dia-text--bold">Modules</text>
+  <text x="194" y="45" text-anchor="middle" class="dia-text--muted">List page</text>
+  {[0, 1, 2, 3].map((i) => (
+    <g>
+      <rect x="152" y={56 + i * 22} width="56" height="8" rx="2" class="dia-fill--2" opacity="0.7" />
+      <rect x="214" y={56 + i * 22} width="22" height="8" rx="2" class="dia-box--1" />
+      <line x1="152" y1={70 + i * 22} x2="236" y2={70 + i * 22} class="dia-line" stroke-width="0.6" />
+    </g>
+  ))}
+
+  <!-- Card -->
+  <path d="M248 80h18" class="dia-line" marker-end="url(#map-arr)" />
+  <rect x="270" y="10" width="82" height="140" rx="6" class="dia-box" />
+  <text x="311" y="30" text-anchor="middle" class="dia-text--bold">Hoofdstuk</text>
+  <text x="311" y="45" text-anchor="middle" class="dia-text--muted">Card page</text>
+  <rect x="278" y="54" width="66" height="10" rx="2" class="dia-box--4" />
+  {[0, 1, 2, 3].map((i) => (
+    <g>
+      <rect x="278" y={70 + i * 19} width="66" height="15" rx="2" class="dia-box--1" />
+      <path d={`M283 ${75 + i * 19}l3 3 3-3`} class="dia-line" stroke-width="1" />
+    </g>
+  ))}
+
+  <!-- Legenda -->
+  <rect x="8" y="172" width="344" height="118" rx="6" class="dia-box--2" />
+  <rect x="20" y="186" width="14" height="14" rx="2" class="dia-fill--1" />
+  <text x="42" y="198" class="dia-text">Cues: tik erop om naar het detail te gaan</text>
+  <rect x="20" y="210" width="14" height="14" rx="2" class="dia-box--1" />
+  <text x="42" y="222" class="dia-text">Status per rij: Nieuw · Bezig · Voltooid</text>
+  <rect x="20" y="234" width="14" height="14" rx="2" class="dia-box--4" />
+  <text x="42" y="246" class="dia-text">Action bar: Vorige · Volgende · Voltooid · Quiz</text>
+  <path d="M22 262l5 5 5-5" class="dia-line" />
+  <text x="42" y="270" class="dia-text">FastTabs: tik op de titel om in te klappen</text>
+</svg>
